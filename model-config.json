@@ -1,0 +1,107 @@
+{
+  "title": "Planos Juan Isaías",
+  "source": "juan-isaias.blend",
+  "repository": "https://github.com/alex-riky/planos-juan-isaias",
+  "models": [
+    {
+      "id": "primera-planta",
+      "scene": "01_Primer_piso",
+      "file": "primera-planta.glb",
+      "poster": "primera-planta.webp",
+      "title": "Primera planta, sin techo",
+      "description": "Distribución, mobiliario y jardín"
+    },
+    {
+      "id": "dos-plantas",
+      "scene": "02_Primero_y_segundo",
+      "file": "primera-y-segunda-planta.glb",
+      "poster": "primera-y-segunda-planta.webp",
+      "title": "Primera y segunda planta, sin techo",
+      "description": "Doble altura, patio y circulación"
+    },
+    {
+      "id": "completo",
+      "scene": "03_Vivienda_completa",
+      "file": "vivienda-completa.glb",
+      "poster": "vivienda-completa.webp",
+      "title": "Modelo completo",
+      "description": "Volumen exterior y cubierta"
+    }
+  ],
+  "gallery": [
+    {
+      "title": "Primera planta · jardín 7 × 1 m",
+      "file": "planta-primera.webp",
+      "scene": "01_Primer_piso",
+      "camera": {
+        "location": [
+          7,
+          4.5,
+          30
+        ],
+        "target": [
+          7,
+          4.5,
+          0
+        ],
+        "scale": 19
+      },
+      "mode": "plan1"
+    },
+    {
+      "title": "Segunda planta · patio 7 × 1.50 m",
+      "file": "planta-segunda.webp",
+      "scene": "02_Primero_y_segundo",
+      "camera": {
+        "location": [
+          7,
+          4.5,
+          30
+        ],
+        "target": [
+          7,
+          4.5,
+          0
+        ],
+        "scale": 19
+      },
+      "mode": "plan2"
+    },
+    {
+      "title": "Cocina e isla de 1.50 m",
+      "file": "cocina-isla.webp",
+      "scene": "01_Primer_piso",
+      "camera": {
+        "location": [
+          13.5,
+          4.2,
+          8
+        ],
+        "target": [
+          9,
+          8,
+          1
+        ],
+        "scale": 8
+      }
+    },
+    {
+      "title": "Jardín y patio frontal",
+      "file": "jardin-patios.webp",
+      "scene": "03_Vivienda_completa",
+      "camera": {
+        "location": [
+          -2,
+          -7,
+          6
+        ],
+        "target": [
+          3.5,
+          0.6,
+          1.8
+        ],
+        "scale": 10
+      }
+    }
+  ]
+}

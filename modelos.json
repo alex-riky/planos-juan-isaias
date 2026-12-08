@@ -1,0 +1,57 @@
+{
+  "title": "Planos Juan Isaías",
+  "version": "b229691527ea",
+  "updatedAt": "2026-12-07T23:03:38.715521+00:00",
+  "source": "juan-isaias.blend",
+  "repository": "https://github.com/alex-riky/planos-juan-isaias",
+  "models": [
+    {
+      "id": "primera-planta",
+      "file": "primera-planta.glb",
+      "poster": "primera-planta.webp",
+      "title": "Primera planta, sin techo",
+      "description": "Distribución, mobiliario y jardín",
+      "bytes": 2661692,
+      "drawGroups": 33,
+      "sourceObjects": 633
+    },
+    {
+      "id": "dos-plantas",
+      "file": "primera-y-segunda-planta.glb",
+      "poster": "primera-y-segunda-planta.webp",
+      "title": "Primera y segunda planta, sin techo",
+      "description": "Doble altura, patio y circulación",
+      "bytes": 4461072,
+      "drawGroups": 37,
+      "sourceObjects": 1135
+    },
+    {
+      "id": "completo",
+      "file": "vivienda-completa.glb",
+      "poster": "vivienda-completa.webp",
+      "title": "Modelo completo",
+      "description": "Volumen exterior y cubierta",
+      "bytes": 4468744,
+      "drawGroups": 38,
+      "sourceObjects": 1143
+    }
+  ],
+  "gallery": [
+    {
+      "title": "Primera planta · jardín 7 × 1 m",
+      "file": "planta-primera.webp"
+    },
+    {
+      "title": "Segunda planta · patio 7 × 1.50 m",
+      "file": "planta-segunda.webp"
+    },
+    {
+      "title": "Cocina e isla de 1.50 m",
+      "file": "cocina-isla.webp"
+    },
+    {
+      "title": "Jardín y patio frontal",
+      "file": "jardin-patios.webp"
+    }
+  ]
+}

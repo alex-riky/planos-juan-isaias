@@ -1,0 +1,9 @@
+{
+  "name":"planos-juan-isaias",
+  "version":"1.0.0",
+  "private":true,
+  "description":"Visor 3D de Planos Juan Isaías",
+  "type":"module",
+  "scripts":{"serve":"python -m http.server 8080","check":"node --check app.js"},
+  "dependencies":{"@google/model-viewer":"4.4.0"}
+}

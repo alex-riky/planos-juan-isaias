@@ -1,0 +1,9 @@
+node_modules/
+*.blend1
+*.blend2
+__pycache__/
+.cache/
+.DS_Store
+
+export-log.txt
+_site/
