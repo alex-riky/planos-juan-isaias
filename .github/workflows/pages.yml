@@ -20,18 +20,37 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - name: Detectar cambios del modelo
+        id: modelo
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || git diff --name-only HEAD^ HEAD -- juan-isaias.blend model-config.json | grep -q .; then
+            echo "exportar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exportar=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Preparar sitio con modelos existentes
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js icono.svg model-viewer.min.js MODEL-VIEWER-LICENSE.txt modelos.json juan-isaias.blend *.glb *.webp _site/
+          if [ -f planos-electricos.pdf ]; then cp planos-electricos.pdf _site/; fi
       - name: Instalar dependencias de Blender
+        if: steps.modelo.outputs.exportar == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgl1
       - name: Descargar Blender oficial
+        if: steps.modelo.outputs.exportar == 'true'
         run: |
           curl --fail --location --retry 3 https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p /tmp/blender
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
-      - name: Generar modelos
+      - name: Generar modelos cuando cambie Blender
+        if: steps.modelo.outputs.exportar == 'true'
         run: /tmp/blender/blender -b juan-isaias.blend --python export_web.py -- --output _site
       - uses: actions/upload-pages-artifact@v4
         with:
