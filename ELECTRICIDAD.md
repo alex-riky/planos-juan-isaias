@@ -1,4 +1,4 @@
-# Electricidad y recorrido interior · Revisión E04
+# Electricidad y recorrido interior · Revisión E05
 
 Los cuatro archivos arquitectónicos originales se conservan intactos. La instalación eléctrica se entrega en tres GLB independientes y electricidad-juan-isaias.blend.
 
@@ -20,3 +20,11 @@ Entrar a la casa inicia una cámara a 1.62 m, con subida por la escalera en L. E
 
 Generación: Blender 5.3, abrir juan-isaias.blend y ejecutar crear_electricidad_3d.py. Depende de rutas_paredes.py y muros-base-electricidad.json. El generador compara hashes de los originales antes y después.
 
+
+## Revisión E05 (8 dic 2026)
+
+- Tomacorrientes de uso general (dormitorios, sala, comedor y pasillos, P1 y P2): de 0.35 a **0.45 m** del piso terminado de su planta. Exteriores se mantienen a 0.50 m. Reserva de estufa/horno a 0.45 m, oculta detrás del artefacto.
+- Cocina sobre encimera a **1.15 m** (encimera 0.90 m + 0.25 m); isla 1.07 m; refrigerador, lavadora y lavamanos 1.10 m; microondas 1.40 m; TV 1.45 m; campana 2.10 m. Sin cambio.
+- La troncal de tomas P1 sigue a 0.35 m (queda bajo el antepecho más bajo, 0.40 m de la sala) y sube localmente a cada caja.
+- Apagadores diferenciados por planta: **verde = primera planta**, **rosado = segunda planta y llegada a azotea**. Luminarias siguen en amarillo.
+- Casa transparente y gabinetes sin cambios; solo se reemplazó la capa eléctrica (E_Tuberia_P1/P2/Azotea) y se reexportaron los tres GLB.
