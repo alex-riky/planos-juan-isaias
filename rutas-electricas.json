@@ -1,63 +1,72 @@
 {
   "estado": "RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO",
+  "tablero_m": [
+    13.87,
+    0.75,
+    1.5
+  ],
+  "contador_exterior_m": [
+    14.26,
+    0.75,
+    1.73
+  ],
+  "franja_pasillo_m": {
+    "P1": [
+      5.1,
+      5.1499999999999995,
+      5.199999999999999,
+      5.25,
+      5.3
+    ],
+    "P2": [
+      5.1,
+      5.1499999999999995,
+      5.199999999999999
+    ]
+  },
   "losa_z_m": [
     2.91,
     5.91
   ],
-  "grosor_tubo": "Solo visual; diametro real pendiente de calculo",
+  "grosor_tubo": "Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si",
   "rutas": [
     {
-      "id": "Banco C01 P1",
+      "id": "Salida tablero DUCHAS",
       "planta": 1,
-      "circuito": "C01",
+      "circuito": "DUC1",
+      "grupo_color": "DUCHAS",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
+          13.87,
+          0.56,
+          2.11
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.56,
           2.91
         ],
         [
-          13.65,
-          4.92,
+          13.87,
+          5.1,
           2.91
         ],
         [
-          2.18,
-          4.92,
+          6.65,
+          5.1,
           2.91
         ]
       ]
     },
     {
-      "id": "Derivacion C01 P1 13.55-6.25",
+      "id": "Derivacion DUCHAS P1 6.65-6.25",
       "planta": 1,
-      "circuito": "C01",
-      "puntos": [
-        [
-          13.55,
-          4.92,
-          2.91
-        ],
-        [
-          13.55,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C01 P1 6.65-6.25",
-      "planta": 1,
-      "circuito": "C01",
+      "circuito": "DUC1",
+      "grupo_color": "DUCHAS",
       "puntos": [
         [
           6.65,
-          4.92,
+          5.1,
           2.91
         ],
         [
@@ -68,13 +77,242 @@
       ]
     },
     {
-      "id": "Derivacion C01 P1 3.75-4.68",
+      "id": "Salida tablero EQUIPOS",
+      "planta": 1,
+      "circuito": "C11",
+      "grupo_color": "EQUIPOS",
+      "puntos": [
+        [
+          13.87,
+          0.612,
+          2.11
+        ],
+        [
+          13.87,
+          0.612,
+          2.91
+        ],
+        [
+          13.87,
+          5.15,
+          2.91
+        ],
+        [
+          8.15,
+          5.15,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion EQUIPOS P1 8.15-6.25",
+      "planta": 1,
+      "circuito": "C11",
+      "grupo_color": "EQUIPOS",
+      "puntos": [
+        [
+          8.15,
+          5.15,
+          2.91
+        ],
+        [
+          8.15,
+          6.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Salida tablero LAVADORA",
+      "planta": 1,
+      "circuito": "C13",
+      "grupo_color": "LAVADORA",
+      "puntos": [
+        [
+          13.87,
+          0.664,
+          2.11
+        ],
+        [
+          13.87,
+          0.664,
+          2.91
+        ],
+        [
+          13.87,
+          5.2,
+          2.91
+        ],
+        [
+          6.65,
+          5.2,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LAVADORA P1 6.65-6.25",
+      "planta": 1,
+      "circuito": "C13",
+      "grupo_color": "LAVADORA",
+      "puntos": [
+        [
+          6.65,
+          5.2,
+          2.91
+        ],
+        [
+          6.65,
+          6.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Salida tablero LUCES_P1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          13.87,
+          0.716,
+          2.11
+        ],
+        [
+          13.87,
+          0.716,
+          2.91
+        ],
+        [
+          13.87,
+          5.25,
+          2.91
+        ],
+        [
+          0.45,
+          5.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 13.55-6.25",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          13.55,
+          5.25,
+          2.91
+        ],
+        [
+          13.55,
+          6.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 6.65-6.25",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          6.65,
+          5.25,
+          2.91
+        ],
+        [
+          6.65,
+          6.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 8.3-5.4",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          8.3,
+          5.25,
+          2.91
+        ],
+        [
+          8.3,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 8.4-5.4",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          8.4,
+          5.25,
+          2.91
+        ],
+        [
+          8.4,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 0.45-5.4",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          0.45,
+          5.25,
+          2.91
+        ],
+        [
+          0.45,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 4.7-5.4",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          4.7,
+          5.25,
+          2.91
+        ],
+        [
+          4.7,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 3.75-4.68",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.75,
-          4.92,
+          5.25,
           2.91
         ],
         [
@@ -85,13 +323,14 @@
       ]
     },
     {
-      "id": "Derivacion C01 P1 3.7-6.12",
+      "id": "Derivacion LUCES_P1 P1 3.7-6.12",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.7,
-          4.92,
+          5.25,
           2.91
         ],
         [
@@ -102,13 +341,14 @@
       ]
     },
     {
-      "id": "Derivacion C01 P1 2.18-4.68",
+      "id": "Derivacion LUCES_P1 P1 2.18-4.68",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           2.18,
-          4.92,
+          5.25,
           2.91
         ],
         [
@@ -119,13 +359,14 @@
       ]
     },
     {
-      "id": "Derivacion C01 P1 13.88-4.65",
+      "id": "Derivacion LUCES_P1 P1 13.88-4.65",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
-          4.92,
+          5.25,
           2.91
         ],
         [
@@ -136,13 +377,50 @@
       ]
     },
     {
-      "id": "Derivacion C01 P1 8.15-6.25",
+      "id": "Derivacion LUCES_P1 P1 1.5-5.4",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          1.5,
+          5.25,
+          2.91
+        ],
+        [
+          1.5,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 6.89-5.4",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
+      "puntos": [
+        [
+          6.89,
+          5.25,
+          2.91
+        ],
+        [
+          6.89,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P1 P1 8.15-6.25",
+      "planta": 1,
+      "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
-          4.92,
+          5.25,
           2.91
         ],
         [
@@ -153,186 +431,96 @@
       ]
     },
     {
-      "id": "Banco C03 P1",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          4.975,
-          2.91
-        ],
-        [
-          0.45,
-          4.975,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 8.3-5.4",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          8.3,
-          4.975,
-          2.91
-        ],
-        [
-          8.3,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 8.4-5.4",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          8.4,
-          4.975,
-          2.91
-        ],
-        [
-          8.4,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 0.45-5.4",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          0.45,
-          4.975,
-          2.91
-        ],
-        [
-          0.45,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 4.7-5.4",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          4.7,
-          4.975,
-          2.91
-        ],
-        [
-          4.7,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 13.88-4.65",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          13.88,
-          4.975,
-          2.91
-        ],
-        [
-          13.88,
-          4.65,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P1 1.5-5.4",
-      "planta": 1,
-      "circuito": "C03",
-      "puntos": [
-        [
-          1.5,
-          4.975,
-          2.91
-        ],
-        [
-          1.5,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C04 P1",
+      "id": "Salida tablero TOMAS_P1",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
+          13.87,
+          0.82,
+          2.11
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.82,
           2.91
         ],
         [
-          13.65,
-          5.03,
+          13.87,
+          5.3,
           2.91
         ],
         [
-          2.18,
-          5.03,
+          0.35,
+          5.3,
           2.91
         ]
       ]
     },
     {
-      "id": "Derivacion C04 P1 2.18-4.68",
+      "id": "Derivacion TOMAS_P1 P1 13.55-6.25",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
-          2.18,
-          5.03,
+          13.55,
+          5.3,
           2.91
         ],
         [
-          2.18,
-          4.68,
+          13.55,
+          6.25,
           2.91
         ]
       ]
     },
     {
-      "id": "Derivacion C04 P1 3.75-4.68",
+      "id": "Derivacion TOMAS_P1 P1 6.65-6.25",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
+      "puntos": [
+        [
+          6.65,
+          5.3,
+          2.91
+        ],
+        [
+          6.65,
+          6.25,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P1 P1 0.35-5.4",
+      "planta": 1,
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
+      "puntos": [
+        [
+          0.35,
+          5.3,
+          2.91
+        ],
+        [
+          0.35,
+          5.4,
+          2.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P1 P1 3.75-4.68",
+      "planta": 1,
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
-          5.03,
+          5.3,
           2.91
         ],
         [
@@ -343,57 +531,14 @@
       ]
     },
     {
-      "id": "Banco C05 P1",
+      "id": "Derivacion TOMAS_P1 P1 3.7-6.12",
       "planta": 1,
-      "circuito": "C05",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.085,
-          2.91
-        ],
-        [
-          3.7,
-          5.085,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C05 P1 13.88-4.65",
-      "planta": 1,
-      "circuito": "C05",
-      "puntos": [
-        [
-          13.88,
-          5.085,
-          2.91
-        ],
-        [
-          13.88,
-          4.65,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C05 P1 3.7-6.12",
-      "planta": 1,
-      "circuito": "C05",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
-          5.085,
+          5.3,
           2.91
         ],
         [
@@ -404,338 +549,50 @@
       ]
     },
     {
-      "id": "Banco C09 P1",
+      "id": "Derivacion TOMAS_P1 P1 2.18-4.68",
       "planta": 1,
-      "circuito": "C09",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
+          2.18,
+          5.3,
           2.91
         ],
         [
-          13.65,
-          5.14,
-          2.91
-        ],
-        [
-          8.15,
-          5.14,
+          2.18,
+          4.68,
           2.91
         ]
       ]
     },
     {
-      "id": "Derivacion C09 P1 13.55-6.25",
+      "id": "Derivacion TOMAS_P1 P1 13.88-4.65",
       "planta": 1,
-      "circuito": "C09",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
-          13.55,
-          5.14,
+          13.88,
+          5.3,
           2.91
         ],
         [
-          13.55,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C09 P1 8.15-6.25",
-      "planta": 1,
-      "circuito": "C09",
-      "puntos": [
-        [
-          8.15,
-          5.14,
-          2.91
-        ],
-        [
-          8.15,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C10 P1",
-      "planta": 1,
-      "circuito": "C10",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
+          13.88,
           4.65,
           2.91
-        ],
-        [
-          13.65,
-          5.195,
-          2.91
-        ],
-        [
-          8.15,
-          5.195,
-          2.91
         ]
       ]
     },
     {
-      "id": "Derivacion C10 P1 8.15-6.25",
+      "id": "Derivacion TOMAS_P1 P1 8.35-5.4",
       "planta": 1,
-      "circuito": "C10",
-      "puntos": [
-        [
-          8.15,
-          5.195,
-          2.91
-        ],
-        [
-          8.15,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C11 P1",
-      "planta": 1,
-      "circuito": "C11",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.25,
-          2.91
-        ],
-        [
-          8.15,
-          5.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C11 P1 8.15-6.25",
-      "planta": 1,
-      "circuito": "C11",
-      "puntos": [
-        [
-          8.15,
-          5.25,
-          2.91
-        ],
-        [
-          8.15,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C12 P1",
-      "planta": 1,
-      "circuito": "C12",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.305,
-          2.91
-        ],
-        [
-          8.15,
-          5.305,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C12 P1 8.15-6.25",
-      "planta": 1,
-      "circuito": "C12",
-      "puntos": [
-        [
-          8.15,
-          5.305,
-          2.91
-        ],
-        [
-          8.15,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C13 P1",
-      "planta": 1,
-      "circuito": "C13",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.36,
-          2.91
-        ],
-        [
-          6.65,
-          5.36,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C13 P1 6.65-6.25",
-      "planta": 1,
-      "circuito": "C13",
-      "puntos": [
-        [
-          6.65,
-          5.36,
-          2.91
-        ],
-        [
-          6.65,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C14 P1",
-      "planta": 1,
-      "circuito": "C14",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.415,
-          2.91
-        ],
-        [
-          6.65,
-          5.415,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C14 P1 6.65-6.25",
-      "planta": 1,
-      "circuito": "C14",
-      "puntos": [
-        [
-          6.65,
-          5.415,
-          2.91
-        ],
-        [
-          6.65,
-          6.25,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C16 P1",
-      "planta": 1,
-      "circuito": "C16",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.47,
-          2.91
-        ],
-        [
-          0.35,
-          5.47,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C16 P1 0.35-5.4",
-      "planta": 1,
-      "circuito": "C16",
-      "puntos": [
-        [
-          0.35,
-          5.47,
-          2.91
-        ],
-        [
-          0.35,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C16 P1 8.35-5.4",
-      "planta": 1,
-      "circuito": "C16",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.35,
-          5.47,
+          5.3,
           2.91
         ],
         [
@@ -746,40 +603,14 @@
       ]
     },
     {
-      "id": "Banco C17 P1",
+      "id": "Derivacion TOMAS_P1 P1 6.89-5.4",
       "planta": 1,
-      "circuito": "C17",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.525,
-          2.91
-        ],
-        [
-          6.89,
-          5.525,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C17 P1 6.89-5.4",
-      "planta": 1,
-      "circuito": "C17",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           6.89,
-          5.525,
+          5.3,
           2.91
         ],
         [
@@ -790,84 +621,14 @@
       ]
     },
     {
-      "id": "Banco C18 P1",
+      "id": "Derivacion TOMAS_P1 P1 8.15-6.25",
       "planta": 1,
-      "circuito": "C18",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.58,
-          2.91
-        ],
-        [
-          6.89,
-          5.58,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C18 P1 6.89-5.4",
-      "planta": 1,
-      "circuito": "C18",
-      "puntos": [
-        [
-          6.89,
-          5.58,
-          2.91
-        ],
-        [
-          6.89,
-          5.4,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco R01 P1",
-      "planta": 1,
-      "circuito": "R01",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          2.91
-        ],
-        [
-          13.65,
-          5.635,
-          2.91
-        ],
-        [
-          8.15,
-          5.635,
-          2.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion R01 P1 8.15-6.25",
-      "planta": 1,
-      "circuito": "R01",
+      "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
-          5.635,
+          5.3,
           2.91
         ],
         [
@@ -878,40 +639,42 @@
       ]
     },
     {
-      "id": "Banco C02 P2",
+      "id": "Salida tablero DUCHAS",
       "planta": 2,
-      "circuito": "C02",
+      "circuito": "DUC2",
+      "grupo_color": "DUCHAS",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
+          13.87,
+          0.56,
+          2.11
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.56,
           5.91
         ],
         [
-          13.65,
-          4.92,
+          13.87,
+          5.1,
           5.91
         ],
         [
-          2.65,
-          4.92,
+          6.65,
+          5.1,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C02 P2 6.65-6.25",
+      "id": "Derivacion DUCHAS P2 6.65-6.25",
       "planta": 2,
-      "circuito": "C02",
+      "circuito": "DUC2",
+      "grupo_color": "DUCHAS",
       "puntos": [
         [
           6.65,
-          4.92,
+          5.1,
           5.91
         ],
         [
@@ -922,125 +685,78 @@
       ]
     },
     {
-      "id": "Derivacion C02 P2 7.25-6.12",
+      "id": "Salida tablero LUCES_P2",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
-          7.25,
-          4.92,
+          13.87,
+          0.768,
+          2.11
+        ],
+        [
+          13.87,
+          0.768,
           5.91
         ],
         [
-          7.25,
-          6.12,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C02 P2 2.65-4.68",
-      "planta": 2,
-      "circuito": "C02",
-      "puntos": [
-        [
-          2.65,
-          4.92,
-          5.91
-        ],
-        [
-          2.65,
-          4.68,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C02 P2 5.6-4.68",
-      "planta": 2,
-      "circuito": "C02",
-      "puntos": [
-        [
-          5.6,
-          4.92,
-          5.91
-        ],
-        [
-          5.6,
-          4.68,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C02 P2 10.62-6.2",
-      "planta": 2,
-      "circuito": "C02",
-      "puntos": [
-        [
-          10.62,
-          4.92,
-          5.91
-        ],
-        [
-          10.62,
-          6.2,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C02 P2 4.15-6.12",
-      "planta": 2,
-      "circuito": "C02",
-      "puntos": [
-        [
-          4.15,
-          4.92,
-          5.91
-        ],
-        [
-          4.15,
-          6.12,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C03 P2",
-      "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          5.91
-        ],
-        [
-          13.65,
-          4.975,
+          13.87,
+          5.15,
           5.91
         ],
         [
           0.45,
-          4.975,
+          5.15,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C03 P2 8.4-5.4",
+      "id": "Derivacion LUCES_P2 P2 6.65-6.25",
       "planta": 2,
-      "circuito": "C03",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          6.65,
+          5.15,
+          5.91
+        ],
+        [
+          6.65,
+          6.25,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 7.25-6.12",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          7.25,
+          5.15,
+          5.91
+        ],
+        [
+          7.25,
+          6.12,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 8.4-5.4",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           8.4,
-          4.975,
+          5.15,
           5.91
         ],
         [
@@ -1051,125 +767,14 @@
       ]
     },
     {
-      "id": "Derivacion C03 P2 0.45-5.4",
+      "id": "Derivacion LUCES_P2 P2 2.65-4.68",
       "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          0.45,
-          4.975,
-          5.91
-        ],
-        [
-          0.45,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P2 6.89-6.25",
-      "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          6.89,
-          4.975,
-          5.91
-        ],
-        [
-          6.89,
-          6.25,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P2 4.7-5.4",
-      "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          4.7,
-          4.975,
-          5.91
-        ],
-        [
-          4.7,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P2 9.65-5.4",
-      "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          9.65,
-          4.975,
-          5.91
-        ],
-        [
-          9.65,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C03 P2 1.5-5.4",
-      "planta": 2,
-      "circuito": "C03",
-      "puntos": [
-        [
-          1.5,
-          4.975,
-          5.91
-        ],
-        [
-          1.5,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C06 P2",
-      "planta": 2,
-      "circuito": "C06",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          5.91
-        ],
-        [
-          13.65,
-          5.03,
-          5.91
-        ],
-        [
-          2.65,
-          5.03,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C06 P2 2.65-4.68",
-      "planta": 2,
-      "circuito": "C06",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           2.65,
-          5.03,
+          5.15,
           5.91
         ],
         [
@@ -1180,13 +785,14 @@
       ]
     },
     {
-      "id": "Derivacion C06 P2 5.6-4.68",
+      "id": "Derivacion LUCES_P2 P2 5.6-4.68",
       "planta": 2,
-      "circuito": "C06",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           5.6,
-          5.03,
+          5.15,
           5.91
         ],
         [
@@ -1197,101 +803,14 @@
       ]
     },
     {
-      "id": "Banco C07 P2",
+      "id": "Derivacion LUCES_P2 P2 10.62-6.2",
       "planta": 2,
-      "circuito": "C07",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          5.91
-        ],
-        [
-          13.65,
-          5.085,
-          5.91
-        ],
-        [
-          4.15,
-          5.085,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C07 P2 4.15-6.12",
-      "planta": 2,
-      "circuito": "C07",
-      "puntos": [
-        [
-          4.15,
-          5.085,
-          5.91
-        ],
-        [
-          4.15,
-          6.12,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C07 P2 7.25-6.12",
-      "planta": 2,
-      "circuito": "C07",
-      "puntos": [
-        [
-          7.25,
-          5.085,
-          5.91
-        ],
-        [
-          7.25,
-          6.12,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Banco C08 P2",
-      "planta": 2,
-      "circuito": "C08",
-      "puntos": [
-        [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
-          5.91
-        ],
-        [
-          13.65,
-          5.14,
-          5.91
-        ],
-        [
-          10.62,
-          5.14,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C08 P2 10.62-6.2",
-      "planta": 2,
-      "circuito": "C08",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           10.62,
-          5.14,
+          5.15,
           5.91
         ],
         [
@@ -1302,40 +821,168 @@
       ]
     },
     {
-      "id": "Banco C15 P2",
+      "id": "Derivacion LUCES_P2 P2 0.45-5.4",
       "planta": 2,
-      "circuito": "C15",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
+          0.45,
+          5.15,
           5.91
         ],
         [
-          13.65,
-          5.195,
-          5.91
-        ],
-        [
-          6.65,
-          5.195,
+          0.45,
+          5.4,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C15 P2 6.65-6.25",
+      "id": "Derivacion LUCES_P2 P2 6.89-6.25",
       "planta": 2,
-      "circuito": "C15",
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          6.89,
+          5.15,
+          5.91
+        ],
+        [
+          6.89,
+          6.25,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 4.7-5.4",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          4.7,
+          5.15,
+          5.91
+        ],
+        [
+          4.7,
+          5.4,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 9.65-5.4",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          9.65,
+          5.15,
+          5.91
+        ],
+        [
+          9.65,
+          5.4,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 4.15-6.12",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          4.15,
+          5.15,
+          5.91
+        ],
+        [
+          4.15,
+          6.12,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 1.5-5.4",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          1.5,
+          5.15,
+          5.91
+        ],
+        [
+          1.5,
+          5.4,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion LUCES_P2 P2 6.89-5.4",
+      "planta": 2,
+      "circuito": "C02",
+      "grupo_color": "LUCES_P2",
+      "puntos": [
+        [
+          6.89,
+          5.15,
+          5.91
+        ],
+        [
+          6.89,
+          5.4,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Salida tablero TOMAS_P2",
+      "planta": 2,
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
+      "puntos": [
+        [
+          13.87,
+          0.872,
+          2.11
+        ],
+        [
+          13.87,
+          0.872,
+          5.91
+        ],
+        [
+          13.87,
+          5.2,
+          5.91
+        ],
+        [
+          0.6,
+          5.2,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P2 P2 6.65-6.25",
+      "planta": 2,
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           6.65,
-          5.195,
+          5.2,
           5.91
         ],
         [
@@ -1346,74 +993,32 @@
       ]
     },
     {
-      "id": "Banco C16 P2",
+      "id": "Derivacion TOMAS_P2 P2 7.25-6.12",
       "planta": 2,
-      "circuito": "C16",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
+          7.25,
+          5.2,
           5.91
         ],
         [
-          13.65,
-          5.25,
-          5.91
-        ],
-        [
-          0.6,
-          5.25,
+          7.25,
+          6.12,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C16 P2 6.11-5.4",
+      "id": "Derivacion TOMAS_P2 P2 9.9-5.4",
       "planta": 2,
-      "circuito": "C16",
-      "puntos": [
-        [
-          6.11,
-          5.25,
-          5.91
-        ],
-        [
-          6.11,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C16 P2 0.6-5.4",
-      "planta": 2,
-      "circuito": "C16",
-      "puntos": [
-        [
-          0.6,
-          5.25,
-          5.91
-        ],
-        [
-          0.6,
-          5.4,
-          5.91
-        ]
-      ]
-    },
-    {
-      "id": "Derivacion C16 P2 9.9-5.4",
-      "planta": 2,
-      "circuito": "C16",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           9.9,
-          5.25,
+          5.2,
           5.91
         ],
         [
@@ -1424,84 +1029,122 @@
       ]
     },
     {
-      "id": "Banco C17 P2",
+      "id": "Derivacion TOMAS_P2 P2 2.65-4.68",
       "planta": 2,
-      "circuito": "C17",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
+          2.65,
+          5.2,
           5.91
         ],
         [
-          13.65,
-          5.305,
-          5.91
-        ],
-        [
-          6.89,
-          5.305,
+          2.65,
+          4.68,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C17 P2 6.89-5.4",
+      "id": "Derivacion TOMAS_P2 P2 5.6-4.68",
       "planta": 2,
-      "circuito": "C17",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
-          6.89,
-          5.305,
+          5.6,
+          5.2,
           5.91
         ],
         [
-          6.89,
+          5.6,
+          4.68,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P2 P2 10.62-6.2",
+      "planta": 2,
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
+      "puntos": [
+        [
+          10.62,
+          5.2,
+          5.91
+        ],
+        [
+          10.62,
+          6.2,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P2 P2 6.11-5.4",
+      "planta": 2,
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
+      "puntos": [
+        [
+          6.11,
+          5.2,
+          5.91
+        ],
+        [
+          6.11,
           5.4,
           5.91
         ]
       ]
     },
     {
-      "id": "Banco C18 P2",
+      "id": "Derivacion TOMAS_P2 P2 0.6-5.4",
       "planta": 2,
-      "circuito": "C18",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
-          1.5
-        ],
-        [
-          13.89,
-          4.65,
+          0.6,
+          5.2,
           5.91
         ],
         [
-          13.65,
-          5.36,
-          5.91
-        ],
-        [
-          6.89,
-          5.36,
+          0.6,
+          5.4,
           5.91
         ]
       ]
     },
     {
-      "id": "Derivacion C18 P2 6.89-5.4",
+      "id": "Derivacion TOMAS_P2 P2 4.15-6.12",
       "planta": 2,
-      "circuito": "C18",
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
+      "puntos": [
+        [
+          4.15,
+          5.2,
+          5.91
+        ],
+        [
+          4.15,
+          6.12,
+          5.91
+        ]
+      ]
+    },
+    {
+      "id": "Derivacion TOMAS_P2 P2 6.89-5.4",
+      "planta": 2,
+      "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           6.89,
-          5.36,
+          5.2,
           5.91
         ],
         [
@@ -1515,6 +1158,7 @@
       "id": "L01",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           2.18,
@@ -1542,6 +1186,7 @@
       "id": "S01A",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           2.18,
@@ -1564,6 +1209,7 @@
       "id": "S01B",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           2.18,
@@ -1596,6 +1242,7 @@
       "id": "D01-T1",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1628,6 +1275,7 @@
       "id": "D01-T2",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1660,6 +1308,7 @@
       "id": "D01-T3",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1692,6 +1341,7 @@
       "id": "D01-T4",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1729,6 +1379,7 @@
       "id": "D01-T5",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1761,6 +1412,7 @@
       "id": "D01-T6",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           2.18,
@@ -1793,6 +1445,7 @@
       "id": "L02",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.75,
@@ -1820,6 +1473,7 @@
       "id": "S02A",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.75,
@@ -1852,6 +1506,7 @@
       "id": "S02B",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.75,
@@ -1884,6 +1539,7 @@
       "id": "D02-T1",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -1916,6 +1572,7 @@
       "id": "D02-T2",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -1948,6 +1605,7 @@
       "id": "D02-T3",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -1980,6 +1638,7 @@
       "id": "D02-T4",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -2017,6 +1676,7 @@
       "id": "D02-T5",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -2049,6 +1709,7 @@
       "id": "D02-T6",
       "planta": 1,
       "circuito": "C04",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.75,
@@ -2086,6 +1747,7 @@
       "id": "L03",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.7,
@@ -2113,6 +1775,7 @@
       "id": "S03A",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.7,
@@ -2145,6 +1808,7 @@
       "id": "S03B",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           3.7,
@@ -2182,6 +1846,7 @@
       "id": "D03-T1",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2219,6 +1884,7 @@
       "id": "D03-T2",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2256,6 +1922,7 @@
       "id": "D03-T3",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2288,6 +1955,7 @@
       "id": "D03-T4",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2320,6 +1988,7 @@
       "id": "D03-T5",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2352,6 +2021,7 @@
       "id": "D03-T6",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           3.7,
@@ -2384,6 +2054,7 @@
       "id": "L04",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           2.65,
@@ -2411,6 +2082,7 @@
       "id": "S04A",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           2.65,
@@ -2443,6 +2115,7 @@
       "id": "S04B",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           2.65,
@@ -2475,6 +2148,7 @@
       "id": "D04-T1",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           2.65,
@@ -2507,6 +2181,7 @@
       "id": "D04-T2",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           2.65,
@@ -2539,6 +2214,7 @@
       "id": "D04-T3",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           2.65,
@@ -2571,6 +2247,7 @@
       "id": "D04-T4",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           2.65,
@@ -2608,6 +2285,7 @@
       "id": "D04-T5",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           2.65,
@@ -2640,6 +2318,7 @@
       "id": "L05",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           5.6,
@@ -2667,6 +2346,7 @@
       "id": "S05A",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           5.6,
@@ -2699,6 +2379,7 @@
       "id": "S05B",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           5.6,
@@ -2731,6 +2412,7 @@
       "id": "D05-T1",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           5.6,
@@ -2763,6 +2445,7 @@
       "id": "D05-T2",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           5.6,
@@ -2795,6 +2478,7 @@
       "id": "D05-T3",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           5.6,
@@ -2827,6 +2511,7 @@
       "id": "D05-T4",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           5.6,
@@ -2864,6 +2549,7 @@
       "id": "D05-T5",
       "planta": 2,
       "circuito": "C06",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           5.6,
@@ -2896,6 +2582,7 @@
       "id": "L06",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           4.15,
@@ -2923,6 +2610,7 @@
       "id": "S06A",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           4.15,
@@ -2955,6 +2643,7 @@
       "id": "S06B",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           4.15,
@@ -2992,6 +2681,7 @@
       "id": "D06-T1",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3029,6 +2719,7 @@
       "id": "D06-T2",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3066,6 +2757,7 @@
       "id": "D06-T3",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3098,6 +2790,7 @@
       "id": "D06-T4",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3130,6 +2823,7 @@
       "id": "D06-T5",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3162,6 +2856,7 @@
       "id": "D06-T6",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           4.15,
@@ -3194,6 +2889,7 @@
       "id": "L07",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           7.25,
@@ -3221,6 +2917,7 @@
       "id": "S07A",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           7.25,
@@ -3253,6 +2950,7 @@
       "id": "S07B",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           7.25,
@@ -3290,6 +2988,7 @@
       "id": "D07-T1",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3327,6 +3026,7 @@
       "id": "D07-T2",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3364,6 +3064,7 @@
       "id": "D07-T3",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3396,6 +3097,7 @@
       "id": "D07-T4",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3428,6 +3130,7 @@
       "id": "D07-T5",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3460,6 +3163,7 @@
       "id": "D07-T6",
       "planta": 2,
       "circuito": "C07",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           7.25,
@@ -3492,6 +3196,7 @@
       "id": "L08",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           10.62,
@@ -3519,6 +3224,7 @@
       "id": "S08A",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           10.62,
@@ -3541,6 +3247,7 @@
       "id": "S08B",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           10.62,
@@ -3573,6 +3280,7 @@
       "id": "D08-T1",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3605,6 +3313,7 @@
       "id": "D08-T2",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3637,6 +3346,7 @@
       "id": "D08-T3",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3664,6 +3374,7 @@
       "id": "D08-T4",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3701,6 +3412,7 @@
       "id": "D08-T5",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3738,6 +3450,7 @@
       "id": "D08-T6",
       "planta": 2,
       "circuito": "C08",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           10.62,
@@ -3775,6 +3488,7 @@
       "id": "LP11",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           1.5,
@@ -3792,6 +3506,7 @@
       "id": "LP12",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           4.7,
@@ -3809,6 +3524,7 @@
       "id": "LP13",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.4,
@@ -3826,6 +3542,7 @@
       "id": "SP1A",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           0.45,
@@ -3848,6 +3565,7 @@
       "id": "SP1B",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.3,
@@ -3870,6 +3588,7 @@
       "id": "LP21",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           1.5,
@@ -3887,6 +3606,7 @@
       "id": "LP22",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           4.7,
@@ -3904,6 +3624,7 @@
       "id": "LP23",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           8.4,
@@ -3921,6 +3642,7 @@
       "id": "SP2A",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           0.45,
@@ -3943,6 +3665,7 @@
       "id": "SP2B",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           9.65,
@@ -3965,6 +3688,7 @@
       "id": "LE11",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -3972,18 +3696,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           7.55,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4002,6 +3731,7 @@
       "id": "LE12",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4009,18 +3739,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           7.55,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4039,6 +3774,7 @@
       "id": "SE1A",
       "planta": 1,
       "circuito": "C03",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4071,6 +3807,7 @@
       "id": "SE1B",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4098,6 +3835,7 @@
       "id": "LE21",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4125,6 +3863,7 @@
       "id": "LE22",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4147,6 +3886,7 @@
       "id": "SE2A",
       "planta": 2,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4174,14 +3914,15 @@
       "id": "SE2B",
       "planta": 3,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
           5.91
         ],
         [
-          13.89,
+          13.87,
           9.65,
           5.91
         ],
@@ -4201,14 +3942,15 @@
       "id": "LE23",
       "planta": 3,
       "circuito": "C03",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
           5.91
         ],
         [
-          13.89,
+          13.87,
           9.65,
           5.91
         ],
@@ -4228,6 +3970,7 @@
       "id": "LS1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4235,18 +3978,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           11.2,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4265,6 +4013,7 @@
       "id": "LSA1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4272,18 +4021,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           9.8,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4302,6 +4056,7 @@
       "id": "LSA2",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4309,18 +4064,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           13.0,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4339,6 +4099,7 @@
       "id": "LSA3",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4346,18 +4107,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           10.0,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4376,6 +4142,7 @@
       "id": "LSA4",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4383,18 +4150,23 @@
           2.91
         ],
         [
-          13.89,
+          13.87,
           4.65,
           2.91
         ],
         [
-          13.89,
-          4.65,
+          13.87,
+          0.75,
+          2.91
+        ],
+        [
+          13.87,
+          0.75,
           5.91
         ],
         [
           13.0,
-          4.65,
+          0.75,
           5.91
         ],
         [
@@ -4413,6 +4185,7 @@
       "id": "SS1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.88,
@@ -4445,6 +4218,7 @@
       "id": "LC1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -4472,6 +4246,7 @@
       "id": "LC2",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -4499,6 +4274,7 @@
       "id": "LC3",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -4526,6 +4302,7 @@
       "id": "LI1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -4553,6 +4330,7 @@
       "id": "SC1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -4575,6 +4353,7 @@
       "id": "LCM1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.55,
@@ -4602,6 +4381,7 @@
       "id": "SCM1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           13.55,
@@ -4629,6 +4409,7 @@
       "id": "LB1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.65,
@@ -4656,6 +4437,7 @@
       "id": "LM1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.65,
@@ -4683,6 +4465,7 @@
       "id": "EX1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.65,
@@ -4710,6 +4493,7 @@
       "id": "SB1",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.65,
@@ -4732,6 +4516,7 @@
       "id": "LB2",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.65,
@@ -4759,6 +4544,7 @@
       "id": "LM2",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.65,
@@ -4786,6 +4572,7 @@
       "id": "EX2",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.65,
@@ -4813,6 +4600,7 @@
       "id": "SB2",
       "planta": 2,
       "circuito": "C02",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.65,
@@ -4835,6 +4623,7 @@
       "id": "LF11",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -4862,6 +4651,7 @@
       "id": "LF12",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -4894,6 +4684,7 @@
       "id": "LF21",
       "planta": 2,
       "circuito": "C18",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4921,6 +4712,7 @@
       "id": "LF22",
       "planta": 2,
       "circuito": "C18",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -4953,6 +4745,7 @@
       "id": "LA1",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -4985,6 +4778,7 @@
       "id": "LJ1",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -5027,6 +4821,7 @@
       "id": "LJ2",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -5069,6 +4864,7 @@
       "id": "LJ3",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -5111,6 +4907,7 @@
       "id": "LPT1",
       "planta": 2,
       "circuito": "C18",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -5138,6 +4935,7 @@
       "id": "SF1",
       "planta": 1,
       "circuito": "C18",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           6.89,
@@ -5170,6 +4968,7 @@
       "id": "SPT",
       "planta": 2,
       "circuito": "C18",
+      "grupo_color": "LUCES_P2",
       "puntos": [
         [
           6.89,
@@ -5202,6 +5001,7 @@
       "id": "SAL-T1",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.88,
@@ -5229,6 +5029,7 @@
       "id": "SAL-T2",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.88,
@@ -5256,6 +5057,7 @@
       "id": "SAL-T3",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.88,
@@ -5283,6 +5085,7 @@
       "id": "SAL-T4",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.88,
@@ -5310,6 +5113,7 @@
       "id": "SAL-T5",
       "planta": 1,
       "circuito": "C05",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.88,
@@ -5337,6 +5141,7 @@
       "id": "COM-T1",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.55,
@@ -5364,6 +5169,7 @@
       "id": "COM-T2",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.55,
@@ -5391,6 +5197,7 @@
       "id": "COM-T3",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.55,
@@ -5418,6 +5225,7 @@
       "id": "COM-T4",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           13.55,
@@ -5445,6 +5253,7 @@
       "id": "K-T1",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
@@ -5472,6 +5281,7 @@
       "id": "K-T2",
       "planta": 1,
       "circuito": "C10",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
@@ -5499,6 +5309,7 @@
       "id": "K-T3",
       "planta": 1,
       "circuito": "C09",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
@@ -5526,6 +5337,7 @@
       "id": "K-T4",
       "planta": 1,
       "circuito": "C10",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
@@ -5553,6 +5365,7 @@
       "id": "K-IS",
       "planta": 1,
       "circuito": "C10",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.15,
@@ -5580,6 +5393,7 @@
       "id": "REF",
       "planta": 1,
       "circuito": "C11",
+      "grupo_color": "EQUIPOS",
       "puntos": [
         [
           8.15,
@@ -5607,6 +5421,7 @@
       "id": "MIC",
       "planta": 1,
       "circuito": "C12",
+      "grupo_color": "EQUIPOS",
       "puntos": [
         [
           8.15,
@@ -5634,6 +5449,7 @@
       "id": "HOR",
       "planta": 1,
       "circuito": "R01",
+      "grupo_color": "EQUIPOS",
       "puntos": [
         [
           8.15,
@@ -5661,6 +5477,7 @@
       "id": "CAMP",
       "planta": 1,
       "circuito": "C01",
+      "grupo_color": "LUCES_P1",
       "puntos": [
         [
           8.15,
@@ -5688,6 +5505,7 @@
       "id": "LAV",
       "planta": 1,
       "circuito": "C13",
+      "grupo_color": "LAVADORA",
       "puntos": [
         [
           6.65,
@@ -5715,6 +5533,7 @@
       "id": "B1-T",
       "planta": 1,
       "circuito": "C14",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           6.65,
@@ -5742,6 +5561,7 @@
       "id": "B2-T",
       "planta": 2,
       "circuito": "C15",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           6.65,
@@ -5769,6 +5589,7 @@
       "id": "PAS1-T1",
       "planta": 1,
       "circuito": "C16",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           0.35,
@@ -5796,6 +5617,7 @@
       "id": "PAS1-T2",
       "planta": 1,
       "circuito": "C16",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           8.35,
@@ -5818,6 +5640,7 @@
       "id": "PAS2-T1",
       "planta": 2,
       "circuito": "C16",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           0.6,
@@ -5840,6 +5663,7 @@
       "id": "PAS2-T2",
       "planta": 2,
       "circuito": "C16",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           9.9,
@@ -5862,6 +5686,7 @@
       "id": "PAS2-T3",
       "planta": 2,
       "circuito": "C16",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           6.11,
@@ -5884,6 +5709,7 @@
       "id": "EXT1",
       "planta": 1,
       "circuito": "C17",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           6.89,
@@ -5921,6 +5747,7 @@
       "id": "EXT2",
       "planta": 1,
       "circuito": "C17",
+      "grupo_color": "TOMAS_P1",
       "puntos": [
         [
           6.89,
@@ -5953,6 +5780,7 @@
       "id": "EXT3",
       "planta": 2,
       "circuito": "C17",
+      "grupo_color": "TOMAS_P2",
       "puntos": [
         [
           6.89,
@@ -5978,6 +5806,146 @@
           5.7,
           1.39,
           3.5
+        ]
+      ]
+    },
+    {
+      "id": "DUCHA-1",
+      "planta": 1,
+      "circuito": "DUC1",
+      "grupo_color": "DUCHAS",
+      "puntos": [
+        [
+          6.65,
+          6.25,
+          2.91
+        ],
+        [
+          6.4,
+          6.25,
+          2.91
+        ],
+        [
+          6.4,
+          9.89,
+          2.91
+        ],
+        [
+          6.4,
+          9.89,
+          2.3
+        ]
+      ]
+    },
+    {
+      "id": "DUCHA-2",
+      "planta": 2,
+      "circuito": "DUC2",
+      "grupo_color": "DUCHAS",
+      "puntos": [
+        [
+          6.65,
+          6.25,
+          5.91
+        ],
+        [
+          5.1,
+          6.25,
+          5.91
+        ],
+        [
+          5.1,
+          9.89,
+          5.91
+        ],
+        [
+          5.1,
+          9.89,
+          5.3
+        ]
+      ]
+    },
+    {
+      "id": "Poste a contador - llegada esquematica",
+      "planta": 1,
+      "circuito": "ALIMENTACION",
+      "grupo_color": "ALIMENTACION",
+      "puntos": [
+        [
+          16.1,
+          0.75,
+          5.4
+        ],
+        [
+          14.26,
+          0.75,
+          5.4
+        ],
+        [
+          14.26,
+          0.75,
+          2.08
+        ]
+      ]
+    },
+    {
+      "id": "Contador a interruptor general",
+      "planta": 1,
+      "circuito": "ALIMENTACION",
+      "grupo_color": "ALIMENTACION",
+      "puntos": [
+        [
+          14.26,
+          0.75,
+          1.38
+        ],
+        [
+          14.26,
+          0.75,
+          1.16
+        ],
+        [
+          14.26,
+          1.48,
+          1.16
+        ],
+        [
+          14.26,
+          1.48,
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "Interruptor general a tablero",
+      "planta": 1,
+      "circuito": "ALIMENTACION",
+      "grupo_color": "ALIMENTACION",
+      "puntos": [
+        [
+          14.26,
+          1.48,
+          1.73
+        ],
+        [
+          14.26,
+          1.48,
+          2.25
+        ],
+        [
+          14.26,
+          0.75,
+          2.25
+        ],
+        [
+          13.87,
+          0.75,
+          2.25
+        ],
+        [
+          13.87,
+          0.75,
+          2.06
         ]
       ]
     }

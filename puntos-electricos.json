@@ -1957,27 +1957,53 @@
       "id": "TG-01",
       "planta": 1,
       "tipo": "TAB",
-      "x": 13.89,
-      "y": 4.65,
+      "x": 13.87,
+      "y": 0.75,
       "altura": 1.5,
       "ambiente": "Pared derecha de doble altura",
       "circuito": "GENERAL",
       "grupo": "",
-      "nota": "Centro del gabinete propuesto. Reservar espacio libre; reubicar butaca/mesa auxiliar. Gabinete y capacidad pendientes.",
+      "nota": "Pared LATERAL derecha, lado del camino, cerca de esquina frontal y TV; no fachada frontal. Centro propuesto del tablero a 1.50 m.",
       "lado": ""
     },
     {
       "id": "M-01",
       "planta": 2,
       "tipo": "MONT",
-      "x": 13.89,
-      "y": 4.65,
+      "x": 13.87,
+      "y": 0.75,
       "altura": "0.00-3.00",
       "ambiente": "Montante junto al tablero",
       "circuito": "MONTANTE",
       "grupo": "",
-      "nota": "Prevision vertical en paramento derecho; no perforar vigas/columnas sin definicion tecnica.",
+      "nota": "Pared LATERAL derecha, lado del camino, cerca de esquina frontal y TV; no fachada frontal. Centro propuesto del tablero a 1.50 m.",
       "lado": ""
+    },
+    {
+      "id": "DUCHA-1",
+      "planta": 1,
+      "tipo": "DUCHA",
+      "x": 6.4,
+      "y": 9.89,
+      "altura": 2.3,
+      "ambiente": "Ducha P1",
+      "circuito": "DUC1",
+      "grupo": "",
+      "nota": "Circuito y proteccion exclusivos de esta ducha. Calibre, polos, amperaje y proteccion por falla a tierra pendientes de placa y calculo; conexion fija segun fabricante.",
+      "lado": "S"
+    },
+    {
+      "id": "DUCHA-2",
+      "planta": 2,
+      "tipo": "DUCHA",
+      "x": 5.1,
+      "y": 9.89,
+      "altura": 2.3,
+      "ambiente": "Ducha P2",
+      "circuito": "DUC2",
+      "grupo": "",
+      "nota": "Circuito y proteccion exclusivos de esta ducha. Calibre, polos, amperaje y proteccion por falla a tierra pendientes de placa y calculo; conexion fija segun fabricante.",
+      "lado": "S"
     }
   ],
   "circuitos": [
@@ -2077,14 +2103,24 @@
       "Potencia y tension sin confirmar: no energizar reserva."
     ],
     [
-      "R02",
-      "Duchas / calentador, si se instalan",
-      "Sin puntos ni circuitos definitivos hasta confirmar equipos."
-    ],
-    [
       "R03",
       "Aire acondicionado / bomba, si se instalan",
       "No se han supuesto equipos ni ubicaciones."
+    ],
+    [
+      "DUC1",
+      "Ducha primera planta",
+      "Proteccion exclusiva; dimensionamiento pendiente de placa."
+    ],
+    [
+      "DUC2",
+      "Ducha segunda planta",
+      "Proteccion exclusiva; dimensionamiento pendiente de placa."
     ]
-  ]
+  ],
+  "calibres_solicitados_usuario": {
+    "tomas": "10 AWG propuesto, pendiente de verificacion",
+    "iluminacion": "12 AWG propuesto, pendiente de verificacion",
+    "duchas": "10 AWG solicitado; NO aprobado sin tension, potencia, recorrido y condiciones de instalacion"
+  }
 }

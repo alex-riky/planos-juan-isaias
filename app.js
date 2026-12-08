@@ -19,15 +19,17 @@ function setHouseOpacity() {
   const alpha = Number($('#house-opacity').value) / 100;
   for (const material of viewer.model.materials) {
     if (!material.name.startsWith('CASA_TRANSPARENTE')) continue;
-    material.setAlphaMode('BLEND');
+    material.setAlphaMode(alpha === 1 ? 'OPAQUE' : 'BLEND');
     material.pbrMetallicRoughness.setBaseColorFactor([.45, .56, .59, alpha]);
   }
-  $('#opacity-value').textContent = alpha === 0 ? 'Casa oculta' : Math.round(alpha * 100) + '% visible';
+  $('#opacity-value').textContent = alpha === 0 ? 'Casa oculta' : alpha === 1 ? 'Paredes opacas · 100%' : Math.round(alpha * 100) + '% visible';
+  $('#pipes-only').textContent = alpha === 0 ? 'Mostrar casa' : 'Ocultar casa';
 }
 function showSection(name, selected) {
   section = name;
   document.querySelectorAll('[data-section]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.section === name)));
   $('#electrical-info').hidden = name !== 'electricidad';
+  $('#panel-view').hidden = name !== 'electricidad';
   $('#section-title').textContent = name === 'electricidad' ? 'ELIGE UNA VISTA ELÉCTRICA' : '01 — ELIGE UNA ETAPA';
   $('#stage-list').replaceChildren();
   const items = sectionModels();
@@ -68,6 +70,11 @@ function setView(name = 'iso') {
   viewer.cameraTarget = 'auto auto auto';
   viewer.cameraOrbit = (name === 'iso' && section === 'electricidad') ? '-35deg 55deg 95%' : (views[name] || views.iso);
   viewer.fieldOfView = '32deg';
+  if (name === 'panel' && section === 'electricidad') {
+    viewer.cameraTarget = '13.9m 1.65m -0.9m';
+    viewer.cameraOrbit = '-70deg 80deg 4.5m';
+    viewer.fieldOfView = '40deg';
+  }
   document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === name)));
   if (reducedMotion.matches) viewer.jumpCameraToGoal();
 }
@@ -96,7 +103,7 @@ async function selectModel(model, updateHash = true) {
   $('#download-blender').href = assetURL(model.source || manifest.source || 'juan-isaias.blend');
   document.querySelectorAll('.stage-card').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.model === model.id)));
   if (updateHash && location.hash !== '#' + model.id) history.replaceState(null, '', '#' + model.id);
-  viewer.alt = (section === 'electricidad' ? 'Casa y losas transparentes con tuberías eléctricas naranjas: ' : 'Modelo 3D amueblado: ') + model.title + ', vivienda Juan Isaías. Arrastra para girar; usa la rueda o los botones para acercar y alejar.';
+  viewer.alt = (section === 'electricidad' ? 'Casa y losas con visibilidad ajustable y canalizaciones eléctricas por color: ' : 'Modelo 3D amueblado: ') + model.title + ', vivienda Juan Isaías. Arrastra para girar; usa la rueda o los botones para acercar y alejar.';
   viewer.shadowIntensity = section === 'electricidad' ? 0 : 1;
   viewer.cameraTarget = 'auto auto auto';
   viewer.cameraOrbit = views.iso;
