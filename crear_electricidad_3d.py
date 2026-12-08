@@ -93,6 +93,17 @@ def route_group(f,circuit):
     if circuit in ['C01','C02','C03','C18']:return 'LUCES_P1' if f==1 else 'LUCES_P2'
     return 'TOMAS_P1' if f==1 else 'TOMAS_P2'
 def route(name,pts,f,circuit):
+    # Drops to stacked switches/sockets occupy separate wall axes by service.
+    # The final short return preserves the original device coordinates exactly.
+    group=route_group(f,circuit)
+    point=next((d for d in points if d['id']==name and d['planta']==f),None)
+    if point and len(pts)>1:
+        a,b=pts[-2],pts[-1]
+        if abs(a[0]-b[0])<1e-5 and abs(a[1]-b[1])<1e-5 and abs(a[2]-b[2])>.1:
+            delta={'TOMAS_P1':-.045,'TOMAS_P2':-.045,'LUCES_P1':.045,'LUCES_P2':.045,'DUCHAS':.095,'LAVADORA':-.095,'RESERVA':.145}.get(group,0)
+            axis=1 if point['lado'] in ['E','W'] or b[0]<.3 or b[0]>13.6 else 0
+            top=list(a);bottom=list(b);top[axis]+=delta;bottom[axis]+=delta
+            pts=list(pts[:-1])+[top,bottom,b]
     clean=[]
     for pt in pts:
         q=tuple(round(float(v),4) for v in pt)

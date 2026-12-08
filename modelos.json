@@ -60,8 +60,8 @@
       "file": "electricidad-primera.glb",
       "title": "Electricidad · Primera planta",
       "description": "Losa transparente, tuberías y puntos del primer nivel",
-      "bytes": 5743288,
-      "version": "819b5145048d",
+      "bytes": 5939256,
+      "version": "20f243291ee6",
       "category": "electricidad",
       "source": "electricidad-juan-isaias.blend"
     },
@@ -70,8 +70,8 @@
       "file": "electricidad-dos-plantas.glb",
       "title": "Electricidad · Primera y segunda",
       "description": "Ambos niveles, losas y montante desde el tablero",
-      "bytes": 8400632,
-      "version": "819b5145048d",
+      "bytes": 8764868,
+      "version": "20f243291ee6",
       "category": "electricidad",
       "source": "electricidad-juan-isaias.blend"
     },
@@ -80,12 +80,12 @@
       "file": "electricidad-completo.glb",
       "title": "Electricidad · Plano completo",
       "description": "Casa y terraza transparentes, con llegada a azotea",
-      "bytes": 8415808,
-      "version": "819b5145048d",
+      "bytes": 8782684,
+      "version": "20f243291ee6",
       "category": "electricidad",
       "source": "electricidad-juan-isaias.blend"
     }
   ],
-  "electricalUpdatedAt": "2026-12-08T15:27:43.134390+00:00",
-  "electricalVersion": "819b5145048d"
+  "electricalUpdatedAt": "2026-12-08T15:33:11.677801+00:00",
+  "electricalVersion": "20f243291ee6"
 }
