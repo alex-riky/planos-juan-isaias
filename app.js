@@ -29,7 +29,6 @@ function showSection(name, selected) {
   section = name;
   document.querySelectorAll('[data-section]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.section === name)));
   $('#electrical-info').hidden = name !== 'electricidad';
-  $('#electrical-filters').hidden = name !== 'electricidad';
   $('#panel-view').hidden = name !== 'electricidad';
   $('#section-title').textContent = name === 'electricidad' ? 'ELIGE UNA VISTA ELÉCTRICA' : '01 — ELIGE UNA ETAPA';
   $('#stage-list').replaceChildren();
@@ -143,6 +142,7 @@ viewer.addEventListener('camera-change', event => {
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
 function zoom(multiplier) {
   if (!zoomReady) return;
+  pauseTour();
   const orbit = viewer.getCameraOrbit();
   const radius = Math.min(60, Math.max(1.5, orbit.radius * multiplier));
   viewer.cameraOrbit = orbit.theta + 'rad ' + orbit.phi + 'rad ' + radius + 'm';
@@ -153,6 +153,7 @@ $('#zoom-out').addEventListener('click', () => zoom(1.25));
 $('#reset-view').addEventListener('click', () => setView('iso'));
 $('#rotate-button').addEventListener('click', () => {
   if (!zoomReady) return;
+  stopTour();
   viewer.autoRotate = !viewer.autoRotate;
   $('#rotate-button').setAttribute('aria-pressed', String(viewer.autoRotate));
   $('#rotate-button span').textContent = viewer.autoRotate ? 'Detener giro' : 'Recorrer 360°';
@@ -192,23 +193,36 @@ async function initialize() {
   }
 }
 // Electrical geometry is batched by service AND floor, including devices and junction boxes.
+const selectedSystems = new Set(['TOMAS_P1__P1']);
 function applyElectricalFilters() {
   if (currentModel?.category !== 'electricidad' || !viewer.model) return;
-  const service = $('#service-filter').value, floor = $('#floor-filter').value;
-  let visible = 0;
+  const available=new Set(); let visible=0;
   for (const material of viewer.model.materials) {
-    const match = /^FILTRO__(.*?)__P(\d)__/.exec(material.name);
-    if (!match) continue; // House and the two main enclosures remain as context.
-    const active = (service === 'all' || match[1] === service || match[1].startsWith(service + '_')) && (floor === 'all' || match[2] === floor);
+    const match=/^FILTRO__(.*?)__P(\d)__/.exec(material.name);
+    if (!match) continue;
+    const key=match[1]+'__P'+match[2];available.add(key);
+    const active=selectedSystems.has(key);
     material.setAlphaMode(active ? 'OPAQUE' : 'BLEND');
-    const rgba = [...material.pbrMetallicRoughness.baseColorFactor]; rgba[3] = active ? 1 : 0;
+    const rgba=[...material.pbrMetallicRoughness.baseColorFactor];rgba[3]=active ? 1 : 0;
     material.pbrMetallicRoughness.setBaseColorFactor(rgba);
-    if (active) visible++;
+    if(active)visible++;
   }
-  $('#filter-summary').textContent = $('#service-filter').selectedOptions[0].text + ' · ' + $('#floor-filter').selectedOptions[0].text + (visible ? '' : ' · Sin puntos en este modelo');
+  const names=[];
+  document.querySelectorAll('[data-electrical-group]').forEach(button=>{
+    const key=button.dataset.electricalGroup;
+    button.setAttribute('aria-pressed',String(selectedSystems.has(key)));
+    button.disabled=!available.has(key);
+    if(selectedSystems.has(key)&&available.has(key))names.push(button.textContent);
+  });
+  $('#filter-summary').textContent=names.length ? names.join(' + ') : selectedSystems.size ? 'La selección no tiene puntos en este modelo' : 'Instalaciones ocultas';
 }
-for (const id of ['service-filter', 'floor-filter']) $('#' + id).addEventListener('change', applyElectricalFilters);
-$('#clear-filters').addEventListener('click', () => { $('#service-filter').value = 'all'; $('#floor-filter').value = 'all'; applyElectricalFilters(); });
+document.querySelectorAll('[data-electrical-group]').forEach(button=>button.addEventListener('click',()=>{
+  const key=button.dataset.electricalGroup;
+  if(selectedSystems.has(key))selectedSystems.delete(key);else selectedSystems.add(key);
+  applyElectricalFilters();
+}));
+$('#all-systems').addEventListener('click',()=>{document.querySelectorAll('[data-electrical-group]').forEach(b=>selectedSystems.add(b.dataset.electricalGroup));applyElectricalFilters();});
+$('#no-systems').addEventListener('click',()=>{selectedSystems.clear();applyElectricalFilters();});
 
 // Coordinates below use the original Blender plan: X right, Y rear, Z up.
 // Conversion to the GLB Y-up coordinate system happens only at the camera boundary.
@@ -222,12 +236,12 @@ const stopsP1 = [
   ['Comedor', [11.7,7.2,1.62], [9,8.2,1.8]],
   ['Cocina e isla', [10,6.65,1.62], [8.3,8.8,1.5]],
   ['Regreso hacia el pasillo', [9,5.4,1.62], [5,5.4,2.4]],
-  ['Pasillo P1 · tuberías por niveles', [6.4,5.4,1.62], [2.5,5.2,2.65]],
+  ['Pasillo P1 · tomas por pared', [6.4,5.4,1.62], [2.5,5.2,2.65]],
   ['Baño y ducha P1', [5.95,6.45,1.62], [5.95,9.5,2.2]],
   ['Lavadora · circuito independiente', [5.75,6.65,1.62], [4.55,6.11,1.1]],
   ['Pasillo y acceso a dormitorios', [5.95,5.4,1.62], [2,5.4,1.8]],
   ['Dormitorios P1', [2.9,5.4,1.62], [2.9,2.6,1.5]],
-  ['Regreso por el corredor', [7.55,5.4,1.62], [9.5,3,1.62]],
+  ['Regreso por el corredor', [8.8,5.4,1.62], [9.5,3,1.62]],
   ['Hacia la escalera en L', [9.9,2.5,1.62], [9.6,1.39,1.9]],
   ['Inicio de escalera', [9.65,1.39,1.62], [7.55,1.39,2.6]],
 ];
@@ -245,15 +259,15 @@ const stopsP2 = [
   ['Salida hacia el patio frontal', [6.5,1.1,4.62], [3.3,.75,4.4]],
   ['Patio superior', [3.5,.75,4.62], [8.5,.75,4.4]],
 ];
-let tourStops = [], tourIndex = -1, tourPlaying = false, tourFrame = 0, tourTimer = 0, cameraPose = null;
+let tourStops = [], tourIndex = -1, tourPlaying = false, tourFrame = 0, tourTimer = 0, cameraPose = null, tourSegmentInProgress=false;
 function configureTour() {
   const single = currentModel.id === 'primera-planta' || currentModel.id === 'electricidad-primera';
   tourStops = single ? stopsP1.slice(0, 15) : [...stopsP1, ...stopsP2];
   if (currentModel.category !== 'electricidad') tourStops = tourStops.map(([label,p,t],i) => {
-    const name=label.replace('Tablero en el lateral cerca de la TV','Sala · pared de la TV').replace('Pasillo P1 · tuberías por niveles','Pasillo de primera planta').replace('Pasillo P2 · distribución superior','Pasillo de segunda planta').replace('Instalación de baño P2','Baño de segunda planta');
+    const name=label.replace('Tablero en el lateral cerca de la TV','Sala · pared de la TV').replace('Pasillo P1 · tomas por pared','Pasillo de primera planta').replace('Pasillo P2 · distribución superior','Pasillo de segunda planta').replace('Instalación de baño P2','Baño de segunda planta');
     return [name,p,[t[0],t[1],i<15 ? Math.min(t[2],1.55) : i>=20 ? Math.min(t[2],4.55) : t[2]]];
   });
-  const select = $('#tour-stop'); select.replaceChildren(new Option('Selecciona una parada', ''));
+  const select = $('#tour-stop'); select.replaceChildren(new Option('Selecciona un ambiente', ''));
   tourStops.forEach((stop, i) => select.add(new Option(String(i + 1).padStart(2, '0') + ' · ' + stop[0], String(i))));
   $('#tour-start').disabled = false;
 }
@@ -272,6 +286,7 @@ function pauseTour() {
 }
 function stopTour() {
   pauseTour(); tourIndex = -1; cameraPose = null;
+  tourSegmentInProgress=false;
   for (const id of ['tour-prev','tour-pause','tour-next','tour-exit']) $('#' + id).disabled = true;
   $('#tour-start').textContent = 'Entrar a la casa';
   $('#tour-location').textContent = 'Desde la entrada, a la altura de una persona';
@@ -292,22 +307,43 @@ function goTour(index, animate = true) {
   $('#tour-pause').textContent = tourPlaying ? 'Pausar' : 'Continuar';
   viewer.minCameraOrbit = 'auto 0deg .2m'; viewer.fieldOfView = '70deg'; viewer.interpolationDecay = 0;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed','false'));
-  const from=cameraPose, start=performance.now(), duration=animate && from && !reducedMotion.matches ? 4200 : 0;
+  const from=cameraPose, start=performance.now();
+  const distance=from ? Math.hypot(...position.map((x,i)=>x-from[0][i])) : 0;
+  // Distance-based walking speed, rounded corners, no stationary dwell between waypoints.
+  const duration=animate && from && !reducedMotion.matches ? Math.max(1600,distance/.65*1000) : 0;
+  tourSegmentInProgress=duration>0;
+  const previous=tourStops[Math.max(0,tourIndex-2)][1], next=tourStops[Math.min(tourStops.length-1,tourIndex+1)][1];
+  const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+  const incoming=unit(position.map((x,i)=>x-previous[i]));
+  const outgoing=unit(next.map((x,i)=>x-(from ? from[0][i] : position[i])));
+  const bend=Math.min(.16,distance/4);
+  const c1=from?.[0].map((x,i)=>x+incoming[i]*bend), c2=position.map((x,i)=>x-outgoing[i]*bend);
   const advance=()=> {
-    if (tourPlaying && tourIndex < tourStops.length-1) tourTimer=setTimeout(()=>goTour(tourIndex+1),2600);
+    tourSegmentInProgress=false;
+    if (tourPlaying && tourIndex < tourStops.length-1) tourTimer=setTimeout(()=>goTour(tourIndex+1),0);
     else if (tourIndex === tourStops.length-1) { pauseTour(); $('#tour-location').textContent += ' · Recorrido finalizado'; }
   };
   function frame(now) {
-    const v=duration ? Math.min(1,(now-start)/duration) : 1, e=v*v*(3-2*v);
-    setCameraPose(from && duration ? destination.map((part,j)=>part.map((x,k)=>from[j][k]+(x-from[j][k])*e)) : destination);
+    const v=duration ? Math.min(1,(now-start)/duration) : 1;
+    if(from && duration && tourPlaying) {
+      const u=1-v;
+      const pos=position.map((x,i)=>u*u*u*from[0][i]+3*u*u*v*c1[i]+3*u*v*v*c2[i]+v*v*v*x);
+      const direction=unit(position.map((x,i)=>3*u*u*(c1[i]-from[0][i])+6*u*v*(c2[i]-c1[i])+3*v*v*(x-c2[i])));
+      const look=pos.map((x,i)=>x+direction[i]*2.5);
+      look[2]=pos[2]+Math.max(-.35,Math.min(.35,look[2]-pos[2]));
+      setCameraPose([pos,look]);
+    } else {
+      const e=v*v*(3-2*v);
+      setCameraPose(from && duration ? destination.map((part,j)=>part.map((x,k)=>from[j][k]+(x-from[j][k])*e)) : destination);
+    }
     if (v<1) tourFrame=requestAnimationFrame(frame); else advance();
   }
   tourFrame=requestAnimationFrame(frame);
 }
-$('#tour-start').addEventListener('click',()=> { tourPlaying=!reducedMotion.matches; cameraPose=null; goTour(0,false); $('#viewer-stage').scrollIntoView({block:'center',behavior:'smooth'}); });
-$('#tour-prev').addEventListener('click',()=> { pauseTour(); goTour(tourIndex-1); });
-$('#tour-next').addEventListener('click',()=> { pauseTour(); goTour(tourIndex+1); });
-$('#tour-stop').addEventListener('change',e=> { if(e.target.value!=='') { pauseTour(); goTour(Number(e.target.value)); } });
-$('#tour-pause').addEventListener('click',()=> { if(tourPlaying) pauseTour(); else { tourPlaying=true; goTour(tourIndex===tourStops.length-1 ? 0 : tourIndex+1); } });
+$('#tour-start').addEventListener('click',()=> { tourPlaying=!reducedMotion.matches; cameraPose=null; goTour(0,false); $('#viewer-stage').scrollIntoView({block:'center',behavior:reducedMotion.matches?'instant':'smooth'}); });
+$('#tour-prev').addEventListener('click',()=> { pauseTour(); goTour(tourIndex-1,false); });
+$('#tour-next').addEventListener('click',()=> { pauseTour(); goTour(tourIndex+1,false); });
+$('#tour-stop').addEventListener('change',e=> { if(e.target.value!=='') { pauseTour(); goTour(Number(e.target.value),false); } });
+$('#tour-pause').addEventListener('click',()=> { if(tourPlaying) pauseTour(); else { tourPlaying=true; goTour(tourSegmentInProgress ? tourIndex : tourIndex===tourStops.length-1 ? 0 : tourIndex+1); } });
 $('#tour-exit').addEventListener('click',()=>setView('iso'));
 initialize();
