@@ -1,35 +1,20 @@
-# Planos de electricidad en 3D
+# Electricidad y recorrido interior · Revisión E03
 
-Entrega independiente de los tres modelos arquitectónicos existentes.
+Los cuatro archivos arquitectónicos originales se conservan intactos. La instalación eléctrica se entrega en tres GLB independientes y electricidad-juan-isaias.blend.
 
-- Primera planta: casa y losa de entrepiso transparentes; cubierta alta sobre la sala de doble altura; instalación P1.
-- Primera y segunda: casa, losas y terraza transparentes; instalación de ambos niveles.
-- Completo: añade iluminación y mando en la llegada de azotea.
-- Un solo material para toda la casa: CASA_TRANSPARENTE. Las tuberías TUBERIA_NARANJA son opacas. La web permite ajustar la opacidad de la casa.
-- Tablero TG-01: pared derecha de sala, lado del camino, X=13.89, Y=4.65 m. Centro propuesto a 1.50 m del piso P1.
-- Rutas horizontales propuestas dentro del espesor de losas, Z=2.91 y 5.91 m, con bajadas a los dispositivos. Jardín con tramo enterrado representativo. Revisar estructura e interferencias en obra.
+Solo se representan dos gabinetes principales: IG-01, caja posterior al contador, y TG-01, tablero en pared lateral derecha cerca de la esquina y TV (13.87, 0.75, 1.50 m). El contador de la distribuidora y el poste se omiten.
 
-## Archivos
+## Filtros y grupos
 
-`electricidad-juan-isaias.blend` contiene E01_Primera_planta, E02_Primera_y_segunda y E03_Completo. Se guarda separado de juan-isaias.blend. Los GLB electricidad-*.glb se publican sin reemplazar los GLB arquitectónicos.
+El visor permite aislar tomacorrientes, iluminación/apagadores, duchas, lavadora, alimentación o reserva. Se combina con primera planta, segunda o azotea. Los puntos y cajas de paso se filtran junto con su tubería. Refrigerador y microondas aparecen en tomacorrientes. La casa y los dos gabinetes principales permanecen de contexto; opacidad de casa entre 0 y 100 %.
 
-Generar con Blender 5.3:
+T1/T2 y L1/L2 son grupos funcionales de tomas y luces por planta. No significan que un solo interruptor sea suficiente para todos los tomas o luces de una planta. Se conservan identificadores detallados del anteproyecto para el cálculo posterior. D1 y D2: cada ducha con protección exclusiva. LV: lavadora independiente. Tensión, potencia, amperajes, polos, conductores, tierra y protección diferencial por confirmar; 220 V no es una medida de consumo. Ver manual real de cada equipo: https://www.lorenzetti.com.br/manuais/lorenshower/manual_es_en.pdf
 
-    blender -b juan-isaias.blend --python crear_electricidad_3d.py
+Las rutas principales se escalonan en altura dentro de la losa representada y se separan lateralmente. No hay cajas comunes entre servicios de distinto color. Los diámetros, ocupación, agrupamiento, fijaciones y cruces deben coordinarse con el electricista y la estructura; el modelo es de coordinación, no plano ejecutivo. Los colores representan servicios, no conductores.
 
-El generador usa puntos-electricos.json y produce rutas-electricas.json; comprueba que los cuatro archivos arquitectónicos originales mantienen sus hashes.
+## Recorrido interior
 
-152 puntos y 225 rutas de coordinación. Los tubos tienen grosor visual para facilitar la lectura; no especifica diámetro de instalación. No define cableado, conductores, protecciones, acometida ni cálculos de carga. Son rutas propuestas para coordinar con el electricista y la estructura, no un plano ejecutivo.
+Entrar a la casa inicia una cámara a 1.62 m de altura que pasa por sala, tablero, comedor, cocina, pasillo, baño, dormitorios, escalera en L, segunda planta y patio. Primera planta: 15 paradas; modelos de dos niveles: 29. Se puede pausar, continuar, retroceder, avanzar, saltar a una parada o salir. Los filtros se mantienen durante el recorrido. No hay movimiento automático al abrir la página; respeta movimiento reducido. El mismo recorrido funciona en los modelos arquitectónicos sin modificar sus archivos, con encuadres y rótulos adecuados.
 
+Generación: Blender 5.3, abrir juan-isaias.blend y ejecutar crear_electricidad_3d.py. El generador compara hashes de los originales antes y después.
 
-## Revisión E02 - 8 diciembre 2026
-
-Tablero TG-01 reubicado en pared LATERAL derecha, cerca esquina frontal y TV: X=13.87, Y=0.75, H=1.50 m. Contador exterior opuesto, a X=14.26, Y=0.75; entrada desde poste esquemática, interruptor general IG-01 exterior y alimentación al tablero diferenciados. No es un detalle constructivo aprobado de acometida.
-
-Franja compacta en el pasillo: P1 agrupa servicios en una banda de 0.20 m entre ejes; P2 en 0.10 m. Esta es una agrupación gráfica y de coordinación. No conecta eléctricamente circuitos distintos. Diámetros, cantidad de conductos, ocupación y reducción de capacidad por agrupamiento requieren cálculo.
-
-Colores: alimentación amarillo; tomas P1 azul/P2 cian; luces P1 naranja/P2 violeta; duchas rojo; lavadora rosa; otros equipos gris oscuro. Los colores son del modelo de canalizaciones, no identifican conductores de fase, neutro o protección.
-
-DUC1 y DUC2: circuitos y protecciones exclusivos para cada ducha. C13: lavadora. Los calibres solicitados 10 AWG para tomas, 12 AWG para luces y 10 AWG para duchas se registran como preferencias pendientes. No se asignan amperajes ni se valida 10 AWG para duchas sin placa, tensión, recorrido y condiciones de instalación. Referencia fabricante: https://www.lorenzetti.com.br/manuais/lorenshower/manual_es_en.pdf . Acometida por coordinar con distribuidora y normativa local (CNEE/EEGSA cuando corresponda).
-
-Visibilidad de la casa: 0 a 100 %. En 100 % se utiliza material opaco, no queda limitada a transparencia de 30 %.

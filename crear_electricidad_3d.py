@@ -35,6 +35,12 @@ route_colors={
  'DUCHAS':material('CONDUCTO_Duchas',(.65,.025,.025),1,.06),
  'LAVADORA':material('CONDUCTO_Lavadora',(.62,.075,.28),1,.06),
  'EQUIPOS':material('CONDUCTO_Equipos',(.10,.12,.17),1,.04)}
+filter_mats={}
+def filtered_material(mat,group,f):
+    key=(mat.name,group,f)
+    if key not in filter_mats:
+        m=mat.copy();m.name=f'FILTRO__{group}__P{f}__{mat.name}';filter_mats[key]=m
+    return filter_mats[key]
 PX,PY,PZ=13.87,.75,1.50
 boxmat=material('CAJAS_NARANJA',(.85,.16,.012),1,.06)
 switchmat=material('APAGADORES',(.27,.17,.36))
@@ -83,7 +89,7 @@ def route_group(f,circuit):
     if circuit=='ALIMENTACION':return 'ALIMENTACION'
     if circuit in ['DUC1','DUC2']:return 'DUCHAS'
     if circuit=='C13':return 'LAVADORA'
-    if circuit in ['C11','C12','R01']:return 'EQUIPOS'
+    if circuit=='R01':return 'RESERVA'
     if circuit in ['C01','C02','C03','C18']:return 'LUCES_P1' if f==1 else 'LUCES_P2'
     return 'TOMAS_P1' if f==1 else 'TOMAS_P2'
 def route(name,pts,f,circuit):
@@ -128,7 +134,7 @@ roomdefs={
 def roomid(d):
     for rid,(f,r,hub) in roomdefs.items():
         if d['planta']==f and (d['id'].startswith(rid+'-') or d['grupo']==rid):return rid
-def hub_for(d):
+def raw_hub_for(d):
     rid=roomid(d)
     if rid:return roomdefs[rid][2]
     name=d['ambiente'].lower()
@@ -141,6 +147,11 @@ def hub_for(d):
     if 'pasillo' in name:return (max(.35,min(13.55,d['x'])),5.4)
     if any(w in name for w in ['fachada','jardin','patio','principal','cultivos']):return (6.89,5.4)
     return (13.55,5.4)
+def hub_for(d):
+    x,y=raw_hub_for(d);g=route_group(d['planta'],d['circuito'])
+    offset={'TOMAS_P1':-.085,'TOMAS_P2':-.085,'LUCES_P1':-.035,'LUCES_P2':-.035,'DUCHAS':.015,'LAVADORA':.065,'RESERVA':.115}.get(g,0)
+    return (round(x+offset,4),round(y+offset,4))
+
 def height(d):
     h=d['altura'];return float(h.split('-')[-1]) if isinstance(h,str) else float(h)
 def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
@@ -150,24 +161,31 @@ def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
 # Independent electrical circuits remain independent: no phase/neutral splices implied.
 # Fill, derating and the actual number/diameters of raceways require calculation.
 lanes={};outlets={};allgroups=sorted({route_group(d['planta'],d['circuito'])for d in points if d['tipo'] not in ['TAB','MONT']})
+route_colors['RESERVA']=route_colors['EQUIPOS']
+# Separate horizontal systems vertically as well as laterally. No shared coloured boxes.
+# These heights are coordination proposals inside the existing slab, subject to structure.
+order=['TOMAS_P1','TOMAS_P2','LUCES_P1','LUCES_P2','DUCHAS','LAVADORA','RESERVA']
+def tier(f,group):
+    active=[g for g in order if any(d['planta']==f and route_group(f,d['circuito'])==g and d['tipo'] not in ['TAB','MONT'] for d in points)]
+    return round(3*f-.155+active.index(group)*.027,4)
 for i,g in enumerate(allgroups):outlets[g]=PY-.19+i*.052
 for f in [1,2]:
     active=sorted({route_group(f,d['circuito']) for d in points if d['planta']==f and d['tipo'] not in ['TAB','MONT']})
     for ci,group in enumerate(active):
         ds=[d for d in points if d['planta']==f and route_group(f,d['circuito'])==group and d['tipo'] not in ['TAB','MONT']]
-        circ=ds[0]['circuito'];lane=5.10+ci*.050;z=3*f-.09;lanes[(f,group)]=lane
+        circ=ds[0]['circuito'];lane=5.10+ci*.050;z=tier(f,group);lanes[(f,group)]=lane
         hubs={hub_for(d)for d in ds}
         minx=min(h[0]for h in hubs)
         yy=outlets[group]
         route(f'Salida tablero {group}',[(PX,yy,2.11),(PX,yy,z),(PX,lane,z),(minx,lane,z)],f,circ)
         for hx,hy in hubs:
             route(f'Derivacion {group} P{f} {hx}-{hy}',[(hx,lane,z),(hx,hy,z)],f,circ)
-            cube(f'Caja paso {group} P{f}',(hx,hy,z),(.12,.12,.085),route_colors[group],col_for(f))
+            cube(f'Caja paso {group} P{f}',(hx,hy,z),(.038,.038,.020),filtered_material(route_colors[group],group,f),col_for(f))
 
 for d in points:
     f=d['planta'];x,y=d['x'],d['y'];t=d['tipo'];z=height(d)+3*(f-1);circ=d['circuito'];cid=col_for(f)
     if t in ['TAB','MONT']:continue
-    hx,hy=hub_for(d);slab=3*f-.09
+    hx,hy=hub_for(d);group=route_group(f,circ);slab=tier(f,group) if f<3 else 8.91
     rid=roomid(d)
     islight=t in ['L','COL','LINEAL','A','J','EX']
     if f==3:
@@ -176,12 +194,12 @@ for d in points:
         rect=roomdefs[rid][1]
         if islight:path=[(hx,hy,slab),(x,hy,slab),(x,y,slab),(x,y,z)]
         else:
-            anchor=nearest_rect(x,y,rect);edgepath=around_rect((hx,hy),anchor,rect)
-            path=[(*p,slab)for p in edgepath]+[(x,y,slab),(x,y,z)]
+            anchor=nearest_rect(x,y,rect);edgepath=around_rect(nearest_rect(hx,hy,rect),anchor,rect)
+            path=[(hx,hy,slab)]+[(*p,slab)for p in edgepath]+[(x,y,slab),(x,y,z)]
         route(d['id'],path,f,circ)
     elif f==1 and (d['ambiente'] in ['Sala doble altura','Grada P1-P2'] or d['id'].startswith('LSA')):
         if islight:
-            route(d['id'],[(hx,hy,2.91),(PX,hy,2.91),(PX,PY,2.91),(PX,PY,5.91),(x,PY,5.91),(x,y,5.91),(x,y,z)],1,circ)
+            route(d['id'],[(hx,hy,slab),(PX-.20,hy,slab),(PX-.20,PY-.20,slab),(PX-.20,PY-.20,5.86),(x,PY-.20,5.86),(x,y,5.86),(x,y,z)],1,circ)
         else:
             # Low circuits along the living room perimeter; no unsupported span across the void.
             ring=(7.15,.11,13.89,4.65);a=nearest_rect(hx,hy,ring);b=nearest_rect(x,y,ring)
@@ -195,14 +213,15 @@ for d in points:
     else:
         # Rectilinear branches in slab; kitchen, bath and dining drops descend on their wall.
         route(d['id'],[(hx,hy,slab),(x,hy,slab),(x,y,slab),(x,y,z)],f,circ)
-    # Device footprints and colour categories help distinguish endpoints from conduit junctions.
+    # Keep each endpoint with its own service/floor when the viewer isolates a system.
+    existing=set(cols[cid].objects)
     if t.startswith('S') or t in ['T','TG','TW','R']:
         # Determine wall face; for the few unsupported roof points the support is deliberately separate.
         side=d['lado'] or ('W' if x>13 else 'E' if x<.3 else 'S' if y>9.5 else 'N' if y<1.2 else '')
         size=(.035,.15,.19) if side in ['E','W'] else (.15,.035,.19)
         o=cube(d['id'],(x,y,z),size,switchmat if t.startswith('S') else socketmat,cid);o['punto_id']=d['id'];o['three_way']=t=='S3'
         # A small orange centre identifies a live routing point; no actual energisation implied.
-        cube('Centro '+d['id'],(x,y,z),(.07,.07,.055),boxmat,cid)
+        cube('Centro '+d['id'],(x,y,z),(.04,.04,.04),route_colors[group],cid)
     elif t=='DUCHA':cube(d['id']+' conexion fija',(x,y,z),(.18,.07,.15),route_colors['DUCHAS'],cid)
     elif t=='LINEAL':cube(d['id'],(x,y,z),(.42,.06,.045),lum,cid)
     elif t=='EX':cube(d['id'],(x,y,z),(.18,.06,.18),lum,cid)
@@ -210,11 +229,12 @@ for d in points:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=6,radius=.095,location=(x,y,z));ob=bpy.context.object;ob.name=d['id']
         for co in list(ob.users_collection):co.objects.unlink(ob)
         cols[cid].objects.link(ob);ob.scale.z=.38;ob.data.materials.append(lum)
+    for ob in set(cols[cid].objects)-existing:
+        for i,ma in enumerate(ob.data.materials):ob.data.materials[i]=filtered_material(ma,group,f)
 
 # Supply path is explicit and separate from branch circuits. The pole-side stub
 # is a schematic arrival, not a surveyed position or a utility service detail.
-route('Poste a contador - llegada esquematica',[(16.1,PY,5.40),(14.26,PY,5.40),(14.26,PY,2.08)],1,'ALIMENTACION')
-route('Contador a interruptor general',[(14.26,PY,1.38),(14.26,PY,1.16),(14.26,1.48,1.16),(14.26,1.48,1.30)],1,'ALIMENTACION')
+route('Llegada desde contador externo no representado',[(14.26,1.48,3.30),(14.26,1.48,1.73)],1,'ALIMENTACION')
 route('Interruptor general a tablero',[(14.26,1.48,1.73),(14.26,1.48,2.25),(14.26,PY,2.25),(PX,PY,2.25),(PX,PY,2.06)],1,'ALIMENTACION')
 # Merge collinear conduit intervals to avoid stacks of identical tubes.
 segments=defaultdict(list)
@@ -240,9 +260,9 @@ for (f,group,axis,fixed),spans in segments.items():
         for k in range(3):
             if k==axis:a.append(lo);b.append(hi)
             else:a.append(fixed[idx]);b.append(fixed[idx]);idx+=1
-        cu=bpy.data.curves.new('Tubo '+group,'CURVE');cu.dimensions='3D';cu.resolution_u=1;cu.bevel_depth=.018 if group!='ALIMENTACION' else .038;cu.bevel_resolution=1;cu.resolution_u=1;cu.use_fill_caps=True
+        cu=bpy.data.curves.new('Tubo '+group,'CURVE');cu.dimensions='3D';cu.resolution_u=1;cu.bevel_depth=.009 if group!='ALIMENTACION' else .025;cu.bevel_resolution=2;cu.resolution_u=1;cu.use_fill_caps=True
         spl=cu.splines.new('POLY');spl.points.add(1);spl.points[0].co=(*a,1);spl.points[1].co=(*b,1)
-        ob=bpy.data.objects.new(f'Tuberia {group} P{f} {tube_count:04}',cu);cols[col_for(f)].objects.link(ob);cu.materials.append(route_colors[group]);tube_count+=1
+        ob=bpy.data.objects.new(f'Tuberia {group} P{f} {tube_count:04}',cu);cols[col_for(f)].objects.link(ob);cu.materials.append(filtered_material(route_colors[group],group,f));tube_count+=1
 
 def text3d(name,body,loc,size=.055,exterior=False):
     cu=bpy.data.curves.new(name,'FONT');cu.body=body;cu.size=size;cu.align_x='CENTER'
@@ -252,22 +272,17 @@ cube('TG-01 frente abierto visual',(PX-.122,PY,PZ),(.020,.68,1.10),boxmat,'E_Tub
 cube('TG-01 interruptor de cabecera',(PX-.144,PY,1.98),(.027,.48,.105),panelmat,'E_Tuberia_P1')
 text3d('TG-01 nombre','TG-01',(PX-.162,PY,2.115),.085)
 text3d('Cabecera texto','GENERAL',(PX-.163,PY,1.955),.045)
-breaker_rows=[(r[0],r[1])for r in data['circuitos'] if r[0].startswith('C') or r[0] in ['DUC1','DUC2','R01']]
-for j,(code,title) in enumerate(breaker_rows):
-    yy=PY+(.17 if j%2==0 else -.17);zz=1.82-(j//2)*.076
-    f=2 if code in ['C02','C06','C07','C08','C15','DUC2'] else 1
-    ma=route_colors[route_group(f,code)]
-    cube('Proteccion independiente '+code,(PX-.145,yy,zz),(.028,.255,.062),ma,'E_Tuberia_P1')
-    text3d('Rotulo '+code,code,(PX-.163,yy,zz-.015),.037)
-cube('Contador exterior opuesto al tablero',(14.26,PY,1.73),(.22,.47,.69),panelmat,'E_Tuberia_P1')
-bpy.ops.mesh.primitive_cylinder_add(vertices=28,radius=.16,depth=.032,location=(14.39,PY,1.79),rotation=(0,math.pi/2,0));ob=bpy.context.object;ob.name='Esfera contador'
-for co in list(ob.users_collection):co.objects.unlink(ob)
-cols['E_Tuberia_P1'].objects.link(ob);ob.data.materials.append(lum)
-text3d('Rotulo medidor','CONTADOR',(14.405,PY,1.48),.052,True)
-cube('IG-01 interruptor general despues contador',(14.26,1.48,1.51),(.22,.36,.43),panelmat,'E_Tuberia_P1')
+# Functional groups, not a certified breaker schedule. Each shower stays independent.
+breaker_rows=[('T1','TOMAS_P1'),('T2','TOMAS_P2'),('L1','LUCES_P1'),('L2','LUCES_P2'),('D1','DUCHAS'),('D2','DUCHAS'),('LV','LAVADORA')]
+for j,(code,group) in enumerate(breaker_rows):
+    yy=PY;zz=1.80-j*.115
+    cube('Grupo propuesto '+code,(PX-.145,yy,zz),(.028,.48,.080),route_colors[group],'E_Tuberia_P1')
+    text3d('Rotulo '+code,code,(PX-.163,yy,zz-.020),.055)
+text3d('Rotulo grupos','GRUPOS / PROPUESTA',(PX-.163,PY,.945),.033)
+cube('IG-01 caja posterior al contador',(14.26,1.48,1.51),(.22,.36,.43),panelmat,'E_Tuberia_P1')
 cube('Palanca interruptor general',(14.39,1.48,1.52),(.04,.14,.18),route_colors['ALIMENTACION'],'E_Tuberia_P1')
 text3d('Rotulo IG','IG-01',(14.405,1.48,1.32),.055,True)
-text3d('Identifica llegada de poste','DESDE POSTE',(15.25,PY,5.50),.13,True)
+# Meter and utility equipment intentionally excluded: exactly two main enclosures.
 
 world=bpy.data.worlds.new('Electricidad fondo');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.8,.84,.85,1);world.node_tree.nodes['Background'].inputs[1].default_value=.7
 specs=[
@@ -283,7 +298,8 @@ for spec in specs:
     camera=bpy.data.cameras.new(spec['scene']);cam=bpy.data.objects.new('Camara '+spec['scene'],camera);s.collection.objects.link(cam)
     cam.location=(24,-22,23);cam.rotation_euler=(Vector((7,5,2.7))-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=21;s.camera=cam
     s.render.filepath=str(ROOT/(spec['id']+'.png'));scenes.append(s)
-notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E02. Tablero en pared LATERAL derecha, cerca esquina frontal y TV: (13.87,0.75). Contador exterior al otro lado de esa pared; llegada desde poste esquematica, IG-01 y alimentacion TG-01 diferenciados. Salidas de circuitos independientes identificadas en tablero; franja compacta de grupos por planta, ancho representado maximo 0.25 m en pasillo. Compartir una ruta grafica no une electricamente los circuitos ni valida ocupacion o desclasificacion de tuberias. Conductores 10 AWG para tomas y 12 AWG para luces son preferencia del usuario pendiente de calculo. DUC1 y DUC2 exclusivos; 10 AWG solicitado NO validado sin placa. Lavadora exclusiva C13. Colores de canalizacion solo para visualizar grupos; no son colores de fase, neutro o tierra. La casa admite de 0 a 100 por ciento de opacidad en web. Originales intactos.\n')
+notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E03. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
+bpy.context.preferences.filepaths.save_version=0
 bpy.context.window.scene=scenes[2];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-juan-isaias.blend'),compress=True)
 
 def export(s,spec):
@@ -315,7 +331,7 @@ manifest=json.loads((ROOT/'modelos.json').read_text(encoding='utf-8-sig'))
 manifest['electricalModels']=[{**{k:v for k,v in spec.items()if k not in ['scene','collections']},'bytes':(ROOT/spec['file']).stat().st_size,'version':revision,'category':'electricidad','source':'electricidad-juan-isaias.blend'}for spec in specs]
 manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
 (ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'contador_exterior_m':[14.26,PY,1.73],'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
 assert max(v for (f,g),v in lanes.items()if f==1)-min(v for (f,g),v in lanes.items()if f==1)<=.25
 assert before=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in original_names},'Se modifico un modelo original'
 print('VALIDADO_ORIGINALES_INTACTOS',len(points),'puntos',tube_count,'tramos',len(routes),'rutas',flush=True)
