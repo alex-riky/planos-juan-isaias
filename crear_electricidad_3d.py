@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import bpy, json, math, hashlib, sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from rutas_paredes import wall_routes, unique_length
+from cajas_registro import calcular as calcular_registros, MAX_CURVAS
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parent
@@ -182,6 +183,7 @@ def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
 # One compact bank per floor, with shared geometric paths by SERVICE group.
 # Independent electrical circuits remain independent: no phase/neutral splices implied.
 # Fill, derating and the actual number/diameters of raceways require calculation.
+cajas_paso=[];TRONCAL=.45
 lanes={};outlets={};allgroups=sorted({service_for(d)for d in points if d['tipo'] not in ['TAB','MONT']})
 route_colors['RESERVA']=route_colors['EQUIPOS']
 # Separate horizontal systems vertically as well as laterally. No shared coloured boxes.
@@ -203,12 +205,12 @@ for f in [1,2]:
         route(f'Salida tablero {group}',[(PX,yy,2.11),(PX,yy,z),(PX,lane,z),(minx,lane,z)],f,circ)
         for hx,hy in hubs:
             route(f'Derivacion {group} P{f} {hx}-{hy}',[(hx,lane,z),(hx,hy,z)],f,circ)
-            cube(f'Caja paso {group} P{f}',(hx,hy,z),(.038,.038,.020),filtered_material(route_colors[group],group,f),col_for(f))
+            cube(f'Caja paso {group} P{f}',(hx,hy,z),(.038,.038,.020),filtered_material(route_colors[group],group,f),col_for(f));cajas_paso.append((hx,hy,z))
 
 walls=json.loads((ROOT/'muros-base-electricidad.json').read_text(encoding='utf-8-sig'))
 wall_points=[d for d in points if d['planta']==1 and service_for(d)=='TOMAS_P1' and d['tipo'] not in ['TAB','MONT']]
-wall_paths,wall_root,door_passes=wall_routes(walls,wall_points,(PX,PY,PZ))
-route('Salida tablero tomas P1 por pared',[(PX,PY,.89),(PX,PY,.35),(*wall_root,.35)],1,'C04')
+wall_paths,wall_root,door_passes=wall_routes(walls,wall_points,(PX,PY,PZ),height=TRONCAL)
+route('Salida tablero tomas P1 por pared',[(PX,PY,.89),(PX,PY,TRONCAL),(*wall_root,TRONCAL)],1,'C04')
 
 for d in points:
     f=d['planta'];x,y=d['x'],d['y'];t=d['tipo'];z=height(d)+3*(f-1);circ=d['circuito'];cid=col_for(f)
@@ -262,6 +264,15 @@ for d in points:
     for ob in set(cols[cid].objects)-existing:
         for i,ma in enumerate(ob.data.materials):ob.data.materials[i]=filtered_material(ma,group,f)
 
+# Cajas de registro: maximo MAX_CURVAS curvas de 90 grados entre cajas y una caja en cada derivacion.
+cajas_aparatos=[(d['x'],d['y'],height(d)+3*(d['planta']-1)) for d in points if d['tipo'] not in ['TAB','MONT']]
+registros,verif_curvas=calcular_registros([r for r in routes if r['grupo_color']!='ALIMENTACION'],cajas_aparatos+cajas_paso)
+regmat=material('REGISTRO',(.80,.80,.76),1,.05)
+for i,rg in enumerate(registros):
+    f=rg['planta'];g=rg['grupo']
+    o=cube(f'Registro {g} P{f} {i:03}',tuple(rg['xyz']),(.10,.10,.06),filtered_material(regmat,g,f),col_for(f));o['motivo']=rg['motivo']
+assert verif_curvas['max_curvas_entre_cajas']<=MAX_CURVAS,verif_curvas
+print('REGISTROS',verif_curvas,flush=True)
 # Supply path is explicit and separate from branch circuits. The pole-side stub
 # is a schematic arrival, not a surveyed position or a utility service detail.
 # Two distinct ports: arrival at upper face of IG-01, departure at its lower face.
@@ -330,7 +341,7 @@ for spec in specs:
     camera=bpy.data.cameras.new(spec['scene']);cam=bpy.data.objects.new('Camara '+spec['scene'],camera);s.collection.objects.link(cam)
     cam.location=(24,-22,23);cam.rotation_euler=(Vector((7,5,2.7))-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=21;s.camera=cam
     s.render.filepath=str(ROOT/(spec['id']+'.png'));scenes.append(s)
-notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E05. Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 0.35 m por muros originales, bajo antepechos, con subidas locales a cada caja. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
+notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E05. Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 0.45 m por muros originales, entrando a cada caja; bajo antepechos de 0.40 pasa a 0.32 m. Cajas de registro: maximo 3 curvas de 90 grados entre cajas y caja en cada derivacion. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
 bpy.context.preferences.filepaths.save_version=0
 bpy.context.window.scene=scenes[2];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-juan-isaias.blend'),compress=True)
 
@@ -364,7 +375,7 @@ if manifest is not None:
  manifest['electricalModels']=[{**{k:v for k,v in spec.items()if k not in ['scene','collections']},'bytes':(ROOT/spec['file']).stat().st_size,'version':revision,'category':'electricidad','source':'electricidad-juan-isaias.blend'}for spec in specs]
  manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
  (ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'tomas_P1':{'altura_troncal_m':.35,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'cajas_registro':{'criterio':f'Maximo {MAX_CURVAS} curvas de 90 grados (270) entre cajas; caja en cada derivacion; ninguna bajo el piso','verificacion':verif_curvas,'lista':registros},'tomas_P1':{'altura_troncal_m':TRONCAL,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
 assert max(v for (f,g),v in lanes.items()if f==1)-min(v for (f,g),v in lanes.items()if f==1)<=.25
 assert before=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in original_names},'Se modifico un modelo original'
 print('VALIDADO_ORIGINALES_INTACTOS',len(points),'puntos',tube_count,'tramos',len(routes),'rutas',flush=True)

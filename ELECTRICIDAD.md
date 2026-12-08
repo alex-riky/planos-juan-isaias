@@ -25,6 +25,7 @@ Generación: Blender 5.3, abrir juan-isaias.blend y ejecutar crear_electricidad_
 
 - Tomacorrientes de uso general (dormitorios, sala, comedor y pasillos, P1 y P2): de 0.35 a **0.45 m** del piso terminado de su planta. Exteriores se mantienen a 0.50 m. Reserva de estufa/horno a 0.45 m, oculta detrás del artefacto.
 - Cocina sobre encimera a **1.15 m** (encimera 0.90 m + 0.25 m); isla 1.07 m; refrigerador, lavadora y lavamanos 1.10 m; microondas 1.40 m; TV 1.45 m; campana 2.10 m. Sin cambio.
-- La troncal de tomas P1 sigue a 0.35 m (queda bajo el antepecho más bajo, 0.40 m de la sala) y sube localmente a cada caja.
+- La troncal de tomas P1 sube a **0.45 m** para entrar y salir de cada caja de toma (cada caja es punto de jalado). Bajo las dos ventanas de la sala (antepecho 0.40 m) pasa a 0.32 m; las puertas se siguen cruzando bajo el piso a -0.10 m.
+- **Cajas de registro** (grises en el modelo, filtradas con su servicio): criterio de cableado de máximo **3 curvas de 90° (270°) entre dos cajas** y una caja en cada derivación en T. Resultado: 113 registros (92 en derivaciones, 18 por curvas, 3 registros de piso para luces de jardín); verificación automática en el generador (`cajas_registro.py`) y lista con coordenadas en `rutas-electricas.json` → `cajas_registro`.
 - Apagadores diferenciados por planta: **verde = primera planta**, **rosado = segunda planta y llegada a azotea**. Luminarias siguen en amarillo.
 - Casa transparente y gabinetes sin cambios; solo se reemplazó la capa eléctrica (E_Tuberia_P1/P2/Azotea) y se reexportaron los tres GLB.

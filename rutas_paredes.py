@@ -29,14 +29,15 @@ def wall_routes(walls, points, panel, height=.35):
     graph=defaultdict(list);door_spans=[]
     for i,w in enumerate(walls):
         a,b=w['a'],w['b'];length=math.dist(a,b);direction=((b[0]-a[0])/length,(b[1]-a[1])/length)
-        doors=[(max(0,o[0]-.07),min(length,o[0]+o[1]+.07))for o in w.get('openings',[])if o[2]<height and o[2]+o[3]>height]
+        # Puertas: cruce bajo piso a -0.10 m. Ventanas con antepecho bajo: pasar 0.08 m bajo el antepecho.
+        doors=[(max(0,o[0]-.07),min(length,o[0]+o[1]+.07),-.10 if o[2]<.05 else round(o[2]-.08,3))for o in w.get('openings',[])if o[2]<height and o[2]+o[3]>height]
         def at(t):return key((a[0]+direction[0]*t,a[1]+direction[1]*t))
-        for lo,hi in doors:cuts[i].update([at(lo),at(hi)])
+        for lo,hi,_ in doors:cuts[i].update([at(lo),at(hi)])
         ordered=sorted(cuts[i],key=lambda q:math.dist(a,q))
         for u,v in zip(ordered,ordered[1:]):
             middle=(math.dist(a,u)+math.dist(a,v))/2
-            doorway=any(lo-1e-5<middle<hi+1e-5 for lo,hi in doors)
-            xyz=[(*u,height),(*v,height)] if not doorway else [(*u,height),(*u,-.10),(*v,-.10),(*v,height)]
+            low=next((z for lo,hi,z in doors if lo-1e-5<middle<hi+1e-5),None);doorway=low is not None
+            xyz=[(*u,height),(*v,height)] if not doorway else [(*u,height),(*u,low),(*v,low),(*v,height)]
             cost=sum(math.dist(x,y) for x,y in zip(xyz,xyz[1:]));graph[u].append((v,cost,xyz));graph[v].append((u,cost,list(reversed(xyz))))
             if doorway:door_spans.append(xyz)
     distances={root:0};previous={};queue=[(0,root)]
