@@ -6,3 +6,5 @@
 
 /* Selector sin imagenes: botones legibles y faciles de pulsar. */
 .stage-card{min-height:96px;padding:18px}.stage-card strong{font-size:15px}.stage-description{font-size:12px}.workspace{margin-bottom:36px}.viewer-caption{line-height:1.7}.tools button{min-width:44px;min-height:44px}@media(max-width:800px){.stage-card{min-height:78px;padding:12px;justify-content:center}.stage-card strong{font-size:12px}}
+
+@media(max-width:800px){.download-card{flex-wrap:wrap}.download-card>.download-link:first-child{flex-basis:100%}}

@@ -168,7 +168,7 @@ def render_image(scene, file, camera=None, mode=None):
 models = [export_model(spec) for spec in config["models"]]
 gallery = [{"title":item["title"], "file":item["file"]} for item in config.get("gallery",[])]
 if OUT != ROOT:
-    for name in ["index.html","styles.css","app.js","icono.svg","model-viewer.min.js","MODEL-VIEWER-LICENSE.txt",config["source"]]:
+    for name in ["index.html","styles.css","app.js","icono.svg","model-viewer.min.js","MODEL-VIEWER-LICENSE.txt","planos-electricos.pdf",config["source"]]:
         shutil.copy2(ROOT/name, OUT/name)
     for spec in config["models"]:
         if (ROOT/spec["poster"]).is_file():
