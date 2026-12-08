@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#f5f3ee"><meta name="description" content="Explora los planos 3D de la vivienda Juan Isaías: primera planta, ambos niveles sin techo y modelo completo.">
 <title>Planos Juan Isaías · Visor 3D</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=visor-simple-2">
+<link rel="stylesheet" href="styles.css?v=electricidad-3d-1">
 <script type="module" src="model-viewer.min.js"></script>
-<script type="module" src="app.js?v=visor-simple-2"></script>
+<script type="module" src="app.js?v=electricidad-3d-1"></script>
 </head>
 <body>
 <a class="skip-link" href="#explorador">Ir al modelo 3D</a>
@@ -17,9 +17,11 @@
 </header>
 <main>
 <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow">LA VIVIENDA, DESDE CADA ÁNGULO</p><h1 id="page-title">Planos Juan Isaías</h1><p class="intro-copy">Selecciona una etapa y explora su distribución en 3D.</p></div><div class="project-metrics" aria-label="Medidas del proyecto"><div><strong>14 × 10<span>m</span></strong><small>Dimensión de la base</small></div><div><strong>360<span>°</span></strong><small>Exploración libre</small></div></div></section>
+<nav class="plan-sections" aria-label="Tipo de planos"><button type="button" data-section="casa" aria-pressed="true">Planos de la casa</button><button type="button" data-section="electricidad" aria-pressed="false"><span class="electric-icon" aria-hidden="true">ϟ</span> Planos de electricidad</button></nav>
+<section id="electrical-info" class="electrical-info" hidden aria-labelledby="electrical-title"><div><h2 id="electrical-title">Planos de electricidad</h2><p>Casa, losas y terraza transparentes. Tuberías naranjas para seguir la distribución en 3D.</p><div class="electrical-legend"><span><i class="pipe-dot"></i>Tubería naranja</span><span><i class="socket-dot"></i>Tomacorrientes</span><span><i class="switch-dot"></i>Apagadores y three-way</span></div><p class="electrical-small">Tablero: pared derecha de la sala, del lado del camino. Rutas propuestas para revisar con el electricista.</p></div><div class="opacity-control"><label for="house-opacity">Visibilidad de la casa <output id="opacity-value" for="house-opacity">9% visible</output></label><input type="range" id="house-opacity" min="0" max="30" value="9" step="1"><button type="button" id="pipes-only">Ocultar casa</button></div></section>
 <section class="workspace" id="explorador" aria-label="Explorador de planos 3D">
 <aside class="sidebar">
-<div class="section-label"><span>01 — ELIGE UNA ETAPA</span><span id="stage-count">3 modelos</span></div>
+<div class="section-label"><span id="section-title">01 — ELIGE UNA ETAPA</span><span id="stage-count">3 modelos</span></div>
 <div class="stage-list" id="stage-list" aria-label="Versiones del modelo"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
 <div class="dimensions-card"><span class="section-label">MEDIDAS DE REFERENCIA</span><dl><div><dt>Jardín · primera planta</dt><dd>7 × 1 m</dd></div><div><dt>Patio · segunda planta</dt><dd>7 × 1.50 m</dd></div><div><dt>Isla de cocina</dt><dd>1.50 m</dd></div></dl><p>Distribución amueblada y equipamiento incluidos.</p></div>
 <div class="download-card"><a class="download-link" href="planos-electricos.pdf?v=E01" target="_blank" rel="noopener">Planos eléctricos <small>PDF · 15 láminas</small></a><a id="download-model" class="download-link" href="primera-planta.glb" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>Descargar este modelo <small>GLB</small></a><a id="download-blender" class="source-link" href="juan-isaias.blend" download>Archivo editable de Blender <span aria-hidden="true">↓</span></a></div>

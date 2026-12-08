@@ -53,5 +53,39 @@
       "title": "Jardín y patio frontal",
       "file": "jardin-patios.webp"
     }
-  ]
+  ],
+  "electricalModels": [
+    {
+      "id": "electricidad-primera",
+      "file": "electricidad-primera.glb",
+      "title": "Electricidad · Primera planta",
+      "description": "Losa transparente, tuberías y puntos del primer nivel",
+      "bytes": 5404492,
+      "version": "c2038e2175a9",
+      "category": "electricidad",
+      "source": "electricidad-juan-isaias.blend"
+    },
+    {
+      "id": "electricidad-dos-plantas",
+      "file": "electricidad-dos-plantas.glb",
+      "title": "Electricidad · Primera y segunda",
+      "description": "Ambos niveles, losas y montante desde el tablero",
+      "bytes": 7864464,
+      "version": "c2038e2175a9",
+      "category": "electricidad",
+      "source": "electricidad-juan-isaias.blend"
+    },
+    {
+      "id": "electricidad-completo",
+      "file": "electricidad-completo.glb",
+      "title": "Electricidad · Plano completo",
+      "description": "Casa y terraza transparentes, con llegada a azotea",
+      "bytes": 7874904,
+      "version": "c2038e2175a9",
+      "category": "electricidad",
+      "source": "electricidad-juan-isaias.blend"
+    }
+  ],
+  "electricalUpdatedAt": "2026-12-08T02:46:15.534067+00:00",
+  "electricalVersion": "c2038e2175a9"
 }

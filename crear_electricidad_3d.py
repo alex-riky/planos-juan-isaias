@@ -1,0 +1,271 @@
+"""Genera una entrega electrica independiente. Nunca guarda sobre la arquitectura original.
+Blender: blender -b juan-isaias.blend --python crear_electricidad_3d.py
+Las tuberias son rutas de coordinacion propuestas, no un calculo de instalacion.
+"""
+from pathlib import Path
+from collections import defaultdict
+from datetime import datetime, timezone
+import bpy, json, math, hashlib
+from mathutils import Vector
+
+ROOT=Path(__file__).resolve().parent
+SOURCE=ROOT/'juan-isaias.blend'
+data=json.loads((ROOT/'puntos-electricos.json').read_text(encoding='utf-8-sig'))
+points=data['puntos']
+original_names=['primera-planta.glb','primera-y-segunda-planta.glb','vivienda-completa.glb','juan-isaias.blend']
+before={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in original_names}
+if Path(bpy.data.filepath).resolve()!=SOURCE.resolve():bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
+bpy.context.window.scene=bpy.data.scenes['03_Vivienda_completa'];bpy.context.view_layer.update()
+
+def material(name,color,alpha=1,emission=0):
+    m=bpy.data.materials.new(name);m.diffuse_color=(*color,alpha);m.use_nodes=True
+    s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*color,alpha);s.inputs['Alpha'].default_value=alpha
+    s.inputs['Roughness'].default_value=.48;s.inputs['Metallic'].default_value=.0
+    if emission:s.inputs['Emission Color'].default_value=(*color,1);s.inputs['Emission Strength'].default_value=emission
+    if alpha<1:m.surface_render_method='DITHERED';m.use_transparency_overlap=False
+    return m
+ghost=material('CASA_TRANSPARENTE',(.45,.56,.59),.09)
+orange=material('TUBERIA_NARANJA',(.92,.075,.002),1,.06)
+boxmat=material('CAJAS_NARANJA',(.85,.16,.012),1,.06)
+switchmat=material('APAGADORES',(.27,.17,.36))
+socketmat=material('TOMACORRIENTES',(.06,.32,.38))
+lum=material('LUMINARIAS',(1,.64,.09),1,.35)
+panelmat=material('TABLERO',(.09,.12,.14))
+white=material('ROTULOS',(.98,.98,.93),1,.2)
+cols={}
+for name in ['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Losa_P1','E_Cubierta_DobleAltura','E_Tuberia_P1','E_Tuberia_P2','E_Tuberia_Azotea']:
+    cols[name]=bpy.data.collections.new(name)
+
+# Evaluated architectural meshes are copied to separate collections, with ONE translucent tone.
+dg=bpy.context.evaluated_depsgraph_get()
+def clone_mesh(obj,col):
+    if obj.type not in {'MESH','CURVE','SURFACE'} or obj.hide_render:return
+    ev=obj.evaluated_get(dg);me=bpy.data.meshes.new_from_object(ev,depsgraph=dg)
+    ob=bpy.data.objects.new('Transparente '+obj.name,me);ob.matrix_world=obj.matrix_world.copy();me.materials.clear();me.materials.append(ghost);col.objects.link(ob)
+    for face in me.polygons:face.material_index=0
+    return ob
+for level in [1,2]:
+    source_col=bpy.data.collections['Planta_'+str(level)]
+    objects=set(source_col.all_objects)
+    objects.update(o for o in bpy.data.objects if any(c.name.startswith('AMUEBLADO') for c in o.users_collection) and any(c.name.startswith('AMUEBLADO_P'+str(level)) or c.get('planta')==level for c in o.users_collection))
+    # Furniture collections have independent names. Classify by their bounding height and original scene membership.
+    scene=bpy.data.scenes['01_Primer_piso' if level==1 else '02_Primero_y_segundo']
+    for ob in scene.objects:
+        if any(c.name.startswith('AMUEBLADO') for c in ob.users_collection):
+            zs=[(ob.matrix_world@Vector(v)).z for v in ob.bound_box] if ob.type in {'MESH','CURVE'} else []
+            if zs and ((max(zs)<2.85 and level==1) or (min(zs)>2.85 and level==2)):objects.add(ob)
+    for ob in objects:
+        copied=clone_mesh(ob,cols['E_Casa_P'+str(level)])
+        if level==2 and copied and ('Losa superior' in ob.name or 'PATIO P2' in ob.name):cols['E_Losa_P1'].objects.link(copied)
+for ob in bpy.data.collections['Cubierta'].all_objects:clone_mesh(ob,cols['E_Casa_Cubierta'])
+
+def cube(name,loc,size,mat,col):
+    sx,sy,sz=[v/2 for v in size];vs=[(-sx,-sy,-sz),(-sx,-sy,sz),(-sx,sy,-sz),(-sx,sy,sz),(sx,-sy,-sz),(sx,-sy,sz),(sx,sy,-sz),(sx,sy,sz)]
+    fs=[(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6),(0,1,3,2),(4,6,7,5)]
+    me=bpy.data.meshes.new(name);me.from_pydata(vs,[],fs);me.update();me.materials.append(mat);o=bpy.data.objects.new(name,me);cols[col].objects.link(o);o.location=loc;return o
+
+# The high roof over the double-height living room is also shown in the first-floor view.
+# This matches the existing right-hand roof slab, shown only above that room.
+cube('Losa alta sobre sala - referencia existente',(10.5,2.4,5.91),(7,4.8,.18),ghost,'E_Cubierta_DobleAltura')
+
+routes=[]
+def route(name,pts,f,circuit):
+    clean=[]
+    for pt in pts:
+        q=tuple(round(float(v),4) for v in pt)
+        if not clean or Vector(q)!=Vector(clean[-1]):clean.append(q)
+    if len(clean)>1:routes.append(dict(id=name,planta=f,circuito=circuit,puntos=clean))
+def nearest_rect(x,y,r):
+    x0,y0,x1,y1=r
+    candidates=[(x0,max(y0,min(y1,y))),(x1,max(y0,min(y1,y))),(max(x0,min(x1,x)),y0),(max(x0,min(x1,x)),y1)]
+    return min(candidates,key=lambda p:(p[0]-x)**2+(p[1]-y)**2)
+def around_rect(a,b,r):
+    x0,y0,x1,y1=r;w=x1-x0;h=y1-y0;length=2*(w+h)
+    def pos(p):
+        x,y=p
+        if abs(y-y0)<1e-4:return x-x0
+        if abs(x-x1)<1e-4:return w+y-y0
+        if abs(y-y1)<1e-4:return w+h+x1-x
+        return 2*w+h+y1-y
+    def loc(t):
+        t=t%length
+        if t<=w:return (x0+t,y0)
+        if t<=w+h:return (x1,y0+t-w)
+        if t<=2*w+h:return (x1-(t-w-h),y1)
+        return (x0,y1-(t-2*w-h))
+    ta,tb=pos(a),pos(b)
+    if (tb-ta)%length<=length/2:
+        end=ta+(tb-ta)%length;mid=[v for n in [-1,0,1,2] for v in [n*length,n*length+w,n*length+w+h,n*length+2*w+h] if ta+1e-5<v<end-1e-5]
+        return [a]+[loc(t)for t in sorted(mid)]+[b]
+    return list(reversed(around_rect(b,a,r)))
+
+roomdefs={
+ 'D01':(1,(.12,1.12,3.38,4.68),(2.18,4.68)),
+ 'D02':(1,(3.62,1.12,6.80,4.68),(3.75,4.68)),
+ 'D03':(1,(.12,6.12,3.88,9.88),(3.70,6.12)),
+ 'D04':(2,(.12,1.62,2.88,4.68),(2.65,4.68)),
+ 'D05':(2,(3.12,1.62,5.88,4.68),(5.60,4.68)),
+ 'D06':(2,(.12,6.12,4.38,9.88),(4.15,6.12)),
+ 'D07':(2,(7.12,6.12,10.38,9.88),(7.25,6.12)),
+ 'D08':(2,(10.62,5.02,13.88,9.88),(10.62,6.2))}
+def roomid(d):
+    for rid,(f,r,hub) in roomdefs.items():
+        if d['planta']==f and (d['id'].startswith(rid+'-') or d['grupo']==rid):return rid
+def hub_for(d):
+    rid=roomid(d)
+    if rid:return roomdefs[rid][2]
+    name=d['ambiente'].lower()
+    if any(w in name for w in ['bano','lavamanos','lavadora','espejo','extraccion']):return (6.65,6.25)
+    if any(w in name for w in ['cocina','isla','refrigerador','campana']):return (8.15,6.25)
+    if 'comedor' in name:return (13.55,6.25)
+    if 'sala' in name or 'doble altura' in name:return (13.88,4.65)
+    if 'grada' in name or 'azotea' in name:return (6.89,6.25) if d['planta']>1 else (13.88,4.65)
+    if 'pasillo' in name:return (max(.35,min(13.55,d['x'])),5.4)
+    if any(w in name for w in ['fachada','jardin','patio','principal','cultivos']):return (6.89,5.4)
+    return (13.55,5.4)
+def height(d):
+    h=d['altura'];return float(h.split('-')[-1]) if isinstance(h,str) else float(h)
+def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
+
+# Circuit banks run inside the existing slabs: 2.82..3.00 and 5.82..6.00 m.
+# Each circuit receives a visually separate lane inside the corridor width.
+for f in [1,2]:
+    active=sorted({d['circuito'] for d in points if d['planta']==f and d['tipo'] not in ['TAB','MONT']})
+    for ci,circ in enumerate(active):
+        ds=[d for d in points if d['planta']==f and d['circuito']==circ and d['tipo'] not in ['TAB','MONT']]
+        lane=4.92+ci*.055;z=3*f-.09
+        hubs={hub_for(d)for d in ds}
+        minx=min(h[0]for h in hubs)
+        route(f'Banco {circ} P{f}',[(13.89,4.65,1.5),(13.89,4.65,z),(13.65,lane,z),(minx,lane,z)],f,circ)
+        for hx,hy in hubs:
+            route(f'Derivacion {circ} P{f} {hx}-{hy}',[(hx,lane,z),(hx,hy,z)],f,circ)
+            cube(f'Caja paso {circ} P{f}',(hx,hy,z),(.14,.14,.10),boxmat,col_for(f))
+
+for d in points:
+    f=d['planta'];x,y=d['x'],d['y'];t=d['tipo'];z=height(d)+3*(f-1);circ=d['circuito'];cid=col_for(f)
+    if t in ['TAB','MONT']:continue
+    hx,hy=hub_for(d);slab=3*f-.09
+    rid=roomid(d)
+    islight=t in ['L','COL','LINEAL','A','J','EX']
+    if f==3:
+        route(d['id'],[(13.89,4.65,5.91),(13.89,9.65,5.91),(7.12,9.65,5.91),(7.12,9.65,z)],3,circ)
+    elif rid:
+        rect=roomdefs[rid][1]
+        if islight:path=[(hx,hy,slab),(x,hy,slab),(x,y,slab),(x,y,z)]
+        else:
+            anchor=nearest_rect(x,y,rect);edgepath=around_rect((hx,hy),anchor,rect)
+            path=[(*p,slab)for p in edgepath]+[(x,y,slab),(x,y,z)]
+        route(d['id'],path,f,circ)
+    elif f==1 and (d['ambiente'] in ['Sala doble altura','Grada P1-P2'] or d['id'].startswith('LSA')):
+        if islight:
+            route(d['id'],[(hx,hy,2.91),(13.89,4.65,2.91),(13.89,4.65,5.91),(x,4.65,5.91),(x,y,5.91),(x,y,z)],1,circ)
+        else:
+            # Low circuits along the living room perimeter; no unsupported span across the void.
+            ring=(7.15,.11,13.89,4.65);a=nearest_rect(hx,hy,ring);b=nearest_rect(x,y,ring)
+            route(d['id'],[(*p,slab)for p in around_rect(a,b,ring)]+[(x,y,slab),(x,y,z)],f,circ)
+    elif 'jardin' in d['ambiente'].lower():
+        route(d['id'],[(hx,hy,slab),(7.15,hy,slab),(7.15,.89,slab),(7.15,.89,-.14),(x,.89,-.14),(x,y,-.14),(x,y,z)],f,circ)
+    elif 'fachada' in d['ambiente'].lower() or 'patio' in d['ambiente'].lower() or d['id'] in ['SF1','LA1','EXT2']:
+        # Take exterior branches around the front perimeter before descending on a wall.
+        front=1.0 if f==1 and x<7 else 1.5 if f==2 and x<7 else .11
+        route(d['id'],[(hx,hy,slab),(6.89,hy,slab),(6.89,front,slab),(x,front,slab),(x,y,slab),(x,y,z)],f,circ)
+    else:
+        # Rectilinear branches in slab; kitchen, bath and dining drops descend on their wall.
+        route(d['id'],[(hx,hy,slab),(x,hy,slab),(x,y,slab),(x,y,z)],f,circ)
+    # Device footprints and colour categories help distinguish endpoints from conduit junctions.
+    if t.startswith('S') or t in ['T','TG','TW','R']:
+        # Determine wall face; for the few unsupported roof points the support is deliberately separate.
+        side=d['lado'] or ('W' if x>13 else 'E' if x<.3 else 'S' if y>9.5 else 'N' if y<1.2 else '')
+        size=(.035,.15,.19) if side in ['E','W'] else (.15,.035,.19)
+        o=cube(d['id'],(x,y,z),size,switchmat if t.startswith('S') else socketmat,cid);o['punto_id']=d['id'];o['three_way']=t=='S3'
+        # A small orange centre identifies a live routing point; no actual energisation implied.
+        cube('Centro '+d['id'],(x,y,z),(.07,.07,.055),boxmat,cid)
+    elif t=='LINEAL':cube(d['id'],(x,y,z),(.42,.06,.045),lum,cid)
+    elif t=='EX':cube(d['id'],(x,y,z),(.18,.06,.18),lum,cid)
+    else:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=6,radius=.095,location=(x,y,z));ob=bpy.context.object;ob.name=d['id']
+        for co in list(ob.users_collection):co.objects.unlink(ob)
+        cols[cid].objects.link(ob);ob.scale.z=.38;ob.data.materials.append(lum)
+
+# Merge collinear conduit intervals to avoid stacks of identical tubes.
+segments=defaultdict(list)
+for r in routes:
+    for a,b in zip(r['puntos'],r['puntos'][1:]):
+        axes=[i for i in range(3) if abs(a[i]-b[i])>1e-5]
+        if len(axes)!=1:
+            # Convert the short fan-out at the distribution bank to orthogonal bends.
+            cursor=list(a)
+            for axis in axes:
+                end=cursor.copy();end[axis]=b[axis];key=(r['planta'],axis,tuple(round(cursor[j],4)for j in range(3)if j!=axis));segments[key].append(sorted([cursor[axis],end[axis]]));cursor=end
+        else:
+            axis=axes[0];key=(r['planta'],axis,tuple(a[j]for j in range(3)if j!=axis));segments[key].append(sorted([a[axis],b[axis]]))
+tube_count=0
+for (f,axis,fixed),spans in segments.items():
+    union=[]
+    for lo,hi in sorted(spans):
+        if union and lo<=union[-1][1]+.0001:union[-1][1]=max(hi,union[-1][1])
+        else:union.append([lo,hi])
+    for lo,hi in union:
+        if hi-lo<.001:continue
+        a=[];b=[];idx=0
+        for k in range(3):
+            if k==axis:a.append(lo);b.append(hi)
+            else:a.append(fixed[idx]);b.append(fixed[idx]);idx+=1
+        cu=bpy.data.curves.new('Tubo naranja','CURVE');cu.dimensions='3D';cu.resolution_u=1;cu.bevel_depth=.027;cu.bevel_resolution=1;cu.resolution_u=1;cu.use_fill_caps=True
+        spl=cu.splines.new('POLY');spl.points.add(1);spl.points[0].co=(*a,1);spl.points[1].co=(*b,1)
+        ob=bpy.data.objects.new(f'Tuberia P{f} {tube_count:04}',cu);cols[col_for(f)].objects.link(ob);cu.materials.append(orange);tube_count+=1
+
+cube('TG-01 gabinete lado camino',(13.87,4.65,1.5),(.20,.62,.86),panelmat,'E_Tuberia_P1')
+cube('TG-01 frente naranja',(13.755,4.65,1.5),(.018,.53,.74),boxmat,'E_Tuberia_P1')
+for j in range(9):cube('TG-01 interruptores visuales',(13.74,4.65,1.23+j*.065),(.02,.32,.025),panelmat,'E_Tuberia_P1')
+cu=bpy.data.curves.new('Identificador tablero','FONT');cu.body='TG-01';cu.size=.12;cu.align_x='CENTER';ob=bpy.data.objects.new('TG-01 rotulo',cu);ob.location=(13.72,4.65,1.84);ob.rotation_euler=Vector((-1,0,0)).to_track_quat('Z','Y').to_euler();cols['E_Tuberia_P1'].objects.link(ob);cu.materials.append(white)
+
+world=bpy.data.worlds.new('Electricidad fondo');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.8,.84,.85,1);world.node_tree.nodes['Background'].inputs[1].default_value=.7
+specs=[
+ dict(id='electricidad-primera',scene='E01_Primera_planta',file='electricidad-primera.glb',title='Electricidad · Primera planta',description='Losa transparente, tuberías y puntos del primer nivel',collections=['E_Casa_P1','E_Losa_P1','E_Cubierta_DobleAltura','E_Tuberia_P1']),
+ dict(id='electricidad-dos-plantas',scene='E02_Primera_y_segunda',file='electricidad-dos-plantas.glb',title='Electricidad · Primera y segunda',description='Ambos niveles, losas y montante desde el tablero',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2']),
+ dict(id='electricidad-completo',scene='E03_Completo',file='electricidad-completo.glb',title='Electricidad · Plano completo',description='Casa y terraza transparentes, con llegada a azotea',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2','E_Tuberia_Azotea'])]
+scenes=[]
+for spec in specs:
+    s=bpy.data.scenes.new(spec['scene']);s.world=world;s.unit_settings.system='METRIC';s.unit_settings.length_unit='METERS'
+    for col in spec['collections']:s.collection.children.link(cols[col])
+    s.render.engine='CYCLES';s.cycles.samples=12;s.cycles.use_denoising=True;s.cycles.transparent_max_bounces=32
+    s.render.resolution_x=1400;s.render.resolution_y=1050;s.render.resolution_percentage=100;s.render.image_settings.file_format='PNG'
+    camera=bpy.data.cameras.new(spec['scene']);cam=bpy.data.objects.new('Camara '+spec['scene'],camera);s.collection.objects.link(cam)
+    cam.location=(24,-22,23);cam.rotation_euler=(Vector((7,5,2.7))-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=21;s.camera=cam
+    s.render.filepath=str(ROOT/(spec['id']+'.png'));scenes.append(s)
+notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Entrega independiente. Casa, muebles, losas y terraza en un unico tono transparente. Tuberias naranja opacas. TG-01: pared derecha sala, lado del camino (13.89,4.65). Tuberias dentro del espesor de losa a z=2.91 y 5.91 m; recorridos propuestos sujetos a coordinacion estructural. Grosor visual del tubo, no diametro de instalacion. No define conductores, diametros, protecciones o circuitos ejecutivos. Se conservan sin cambios los cuatro archivos originales.\n')
+bpy.context.window.scene=scenes[2];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-juan-isaias.blend'),compress=True)
+
+def export(s,spec):
+    bpy.context.window.scene=s;bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();batches={}
+    for ob in list(s.objects):
+        if ob.type not in {'MESH','CURVE','FONT'}:continue
+        ev=ob.evaluated_get(dg);mesh=ev.to_mesh();matrix=ob.matrix_world
+        maps={}
+        for face in mesh.polygons:
+            ma=mesh.materials[face.material_index] if len(mesh.materials)>face.material_index else ghost
+            bat=batches.setdefault(ma.name,{'v':[],'f':[],'mat':ma});idxmap=maps.setdefault(ma.name,{})
+            fi=[]
+            for idx in face.vertices:
+                if idx not in idxmap:idxmap[idx]=len(bat['v']);bat['v'].append(tuple(matrix@mesh.vertices[idx].co))
+                fi.append(idxmap[idx])
+            bat['f'].append(fi)
+        ev.to_mesh_clear()
+    web=bpy.data.scenes.new('WEB '+spec['id'])
+    for name,b in batches.items():
+        me=bpy.data.meshes.new(name);me.from_pydata(b['v'],[],b['f']);me.update();me.materials.append(b['mat']);o=bpy.data.objects.new(name,me);web.collection.objects.link(o)
+        for fa in me.polygons:fa.use_smooth=name=='TUBERIA_NARANJA'
+    bpy.context.window.scene=web;bpy.context.view_layer.update()
+    bpy.ops.export_scene.gltf(filepath=str(ROOT/spec['file']),export_format='GLB',export_materials='EXPORT',export_animations=False,export_cameras=False,export_lights=False,use_active_scene=True,export_yup=True)
+    bpy.context.window.scene=s;bpy.data.scenes.remove(web)
+    print('ELECTRICIDAD_EXPORT',spec['file'],(ROOT/spec['file']).stat().st_size,flush=True)
+for s,spec in zip(scenes,specs):export(s,spec)
+revision=hashlib.sha256((ROOT/'puntos-electricos.json').read_bytes()+Path(__file__).read_bytes()).hexdigest()[:12]
+manifest=json.loads((ROOT/'modelos.json').read_text(encoding='utf-8-sig'))
+manifest['electricalModels']=[{**{k:v for k,v in spec.items()if k not in ['scene','collections']},'bytes':(ROOT/spec['file']).stat().st_size,'version':revision,'category':'electricidad','source':'electricidad-juan-isaias.blend'}for spec in specs]
+manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
+(ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro real pendiente de calculo','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
+assert before=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in original_names},'Se modifico un modelo original'
+print('VALIDADO_ORIGINALES_INTACTOS',len(points),'puntos',tube_count,'tramos',len(routes),'rutas',flush=True)

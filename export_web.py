@@ -181,8 +181,14 @@ if args.render_previews:
         model["poster"] = render_image(bpy.data.scenes[spec["scene"]],spec["poster"])
     for spec, result in zip(config.get("gallery",[]), gallery):
         result["file"] = render_image(bpy.data.scenes[spec["scene"]],spec["file"],spec.get("camera"),spec.get("mode"))
+old_manifest = json.loads((ROOT/"modelos.json").read_text(encoding="utf-8-sig")) if (ROOT/"modelos.json").is_file() else {}
 manifest = {"title":config["title"], "version":revision, "updatedAt":datetime.now(timezone.utc).isoformat(),
             "source":config["source"], "repository":config["repository"], "models":models, "gallery":gallery}
+for key in ["electricalModels", "electricalVersion", "electricalUpdatedAt"]:
+    if key in old_manifest: manifest[key] = old_manifest[key]
+if OUT != ROOT:
+    for name in ["electricidad-juan-isaias.blend", "puntos-electricos.json", "rutas-electricas.json"] + [m["file"] for m in old_manifest.get("electricalModels", [])]:
+        if (ROOT/name).is_file(): shutil.copy2(ROOT/name, OUT/name)
 (OUT/"modelos.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
 index = OUT/"index.html"
 if index.is_file():
