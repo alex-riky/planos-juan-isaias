@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html styles.css app.js icono.svg model-viewer.min.js MODEL-VIEWER-LICENSE.txt modelos.json *.blend *.glb *.webp _site/
-          if [ -f planos-electricos.pdf ]; then cp planos-electricos.pdf _site/; fi
+          for pdf in *.pdf; do [ ! -f "$pdf" ] || cp "$pdf" _site/; done
       - name: Instalar dependencias de Blender
         if: steps.modelo.outputs.exportar == 'true'
         run: |

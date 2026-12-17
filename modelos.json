@@ -58,12 +58,12 @@
     {
       "id": "electricidad-primera",
       "file": "electricidad-primera.glb",
-      "title": "Electricidad · Primera planta",
-      "description": "Losa transparente, tuberías y puntos del primer nivel",
-      "bytes": 5923484,
-      "version": "76128e918654",
+      "title": "Primer nivel · Tomas, apagadores y luces",
+      "description": "Solero a 1.10 m, bajadas y cajas visibles",
+      "bytes": 6780684,
+      "version": "5ca92f16bdd9",
       "category": "electricidad",
-      "source": "electricidad-juan-isaias.blend"
+      "source": "electricidad-primer-nivel.blend"
     },
     {
       "id": "electricidad-dos-plantas",
@@ -86,6 +86,6 @@
       "source": "electricidad-juan-isaias.blend"
     }
   ],
-  "electricalUpdatedAt": "2026-12-08T17:38:26.400772+00:00",
-  "electricalVersion": "76128e918654"
+  "electricalUpdatedAt": "2026-12-17T20:34:22.109000+00:00",
+  "electricalVersion": "5ca92f16bdd9"
 }

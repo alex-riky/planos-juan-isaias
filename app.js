@@ -11,7 +11,7 @@ let zoomReady = false;
 let section = 'casa';
 const lastSelection = {};
 const allModels = () => [...(manifest?.models || []), ...(manifest?.electricalModels || [])];
-const sectionModels = () => section === 'electricidad' ? (manifest.electricalModels || []) : manifest.models;
+const sectionModels = () => section === 'electricidad' ? (manifest.electricalModels || []).filter(m=>m.id==='electricidad-primera') : manifest.models;
 const views = { iso: '-35deg 55deg 26m', front: '0deg 80deg 26m', top: '0deg 0deg 27m' };
 const assetURL = (file, version = currentModel?.version || manifest.version) => file + '?v=' + encodeURIComponent(version);
 function setHouseOpacity() {
@@ -30,10 +30,11 @@ function showSection(name, selected) {
   document.querySelectorAll('[data-section]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.section === name)));
   $('#electrical-info').hidden = name !== 'electricidad';
   $('#panel-view').hidden = name !== 'electricidad';
-  $('#section-title').textContent = name === 'electricidad' ? 'ELIGE UNA VISTA ELÉCTRICA' : '01 — ELIGE UNA ETAPA';
+  document.querySelectorAll('[data-electric-detail]').forEach(b=>b.hidden=name!=='electricidad');
+  $('#section-title').textContent = name === 'electricidad' ? 'PRIMER NIVEL · ELECTRICIDAD' : '01 — ELIGE UNA ETAPA';
   $('#stage-list').replaceChildren();
   const items = sectionModels();
-  $('#stage-count').textContent = items.length + ' modelos';
+  $('#stage-count').textContent = items.length + (items.length===1 ? ' modelo' : ' modelos');
   for (const [index, model] of items.entries()) {
     const button = document.createElement('button');
     button.className = 'stage-card'; button.type = 'button'; button.dataset.model = model.id; button.setAttribute('aria-pressed', 'false');
@@ -45,7 +46,7 @@ function showSection(name, selected) {
     button.addEventListener('click', () => selectModel(model));
     $('#stage-list').append(button);
   }
-  const target = selected || items.find(m => m.id === lastSelection[name]) || items[0];
+  const target = (selected && items.find(m=>m.id===selected.id)) || items.find(m => m.id === lastSelection[name]) || items[0];
   if (target) return selectModel(target);
 }
 document.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
@@ -54,7 +55,7 @@ document.querySelectorAll('[data-section]').forEach(button => button.addEventLis
 $('#house-opacity').addEventListener('input', setHouseOpacity);
 $('#pipes-only').addEventListener('click', () => {
   const hidden = Number($('#house-opacity').value) === 0;
-  $('#house-opacity').value = hidden ? '9' : '0';
+  $('#house-opacity').value = hidden ? '22' : '0';
   $('#pipes-only').textContent = hidden ? 'Ocultar casa' : 'Mostrar casa';
   setHouseOpacity();
 });
@@ -75,6 +76,12 @@ function setView(name = 'iso') {
     viewer.cameraTarget = '13.9m 1.65m -0.9m';
     viewer.cameraOrbit = '-70deg 80deg 4.5m';
     viewer.fieldOfView = '40deg';
+  }
+  if(name==='bajada' && section==='electricidad') {
+    viewer.cameraTarget='13.85m .95m -1.6m';viewer.cameraOrbit='-90deg 80deg 2.0m';viewer.fieldOfView='48deg';
+  }
+  if(name==='plafonera' && section==='electricidad') {
+    viewer.cameraTarget='1.75m 2.75m -2.9m';viewer.cameraOrbit='-35deg 50deg 1.5m';viewer.fieldOfView='48deg';
   }
   document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === name)));
   if (reducedMotion.matches) viewer.jumpCameraToGoal();
@@ -193,17 +200,18 @@ async function initialize() {
   }
 }
 // Electrical geometry is batched by service AND floor, including devices and junction boxes.
-const selectedSystems = new Set(['TOMAS_P1__P1']);
+const selectedSystems = new Set(['TOMAS_P1__P1','LUCES_P1__P1','SOLERO__P1']);
 function applyElectricalFilters() {
   if (currentModel?.category !== 'electricidad' || !viewer.model) return;
   const available=new Set(); let visible=0;
   for (const material of viewer.model.materials) {
     const match=/^FILTRO__(.*?)__P(\d)__/.exec(material.name);
     if (!match) continue;
-    const key=match[1]+'__P'+match[2];available.add(key);
+    const key=(match[1]==='COTAS' ? 'SOLERO' : match[1])+'__P'+match[2];available.add(key);
     const active=selectedSystems.has(key);
-    material.setAlphaMode(active ? 'OPAQUE' : 'BLEND');
-    const rgba=[...material.pbrMetallicRoughness.baseColorFactor];rgba[3]=active ? 1 : 0;
+    const opacity=active ? (match[1]==='SOLERO' ? .16 : 1) : 0;
+    material.setAlphaMode(opacity===1 ? 'OPAQUE' : 'BLEND');
+    const rgba=[...material.pbrMetallicRoughness.baseColorFactor];rgba[3]=opacity;
     material.pbrMetallicRoughness.setBaseColorFactor(rgba);
     if(active)visible++;
   }
@@ -211,7 +219,7 @@ function applyElectricalFilters() {
   document.querySelectorAll('[data-electrical-group]').forEach(button=>{
     const key=button.dataset.electricalGroup;
     button.setAttribute('aria-pressed',String(selectedSystems.has(key)));
-    button.disabled=!available.has(key);
+    button.disabled=!available.has(key);button.hidden=!available.has(key);
     if(selectedSystems.has(key)&&available.has(key))names.push(button.textContent);
   });
   $('#filter-summary').textContent=names.length ? names.join(' + ') : selectedSystems.size ? 'La selección no tiene puntos en este modelo' : 'Instalaciones ocultas';

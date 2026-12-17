@@ -9,6 +9,7 @@ import bpy, json, math, hashlib, sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from rutas_paredes import wall_routes, unique_length
 from cajas_registro import calcular as calcular_registros, MAX_CURVAS
+from componentes_electricos import componentes
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parent
@@ -16,7 +17,7 @@ SOURCE=ROOT/'juan-isaias.blend'
 if not SOURCE.exists():SOURCE=ROOT/'juan isaias.blend'
 data=json.loads((ROOT/'puntos-electricos.json').read_text(encoding='utf-8-sig'))
 points=data['puntos']
-original_names=[n for n in ['primera-planta.glb','primera-y-segunda-planta.glb','vivienda-completa.glb','juan-isaias.blend','juan isaias.blend'] if (ROOT/n).exists()]
+original_names=[n for n in ['electricidad-dos-plantas.glb','electricidad-completo.glb','electricidad-juan-isaias.blend','primera-planta.glb','primera-y-segunda-planta.glb','vivienda-completa.glb','juan-isaias.blend','juan isaias.blend'] if (ROOT/n).exists()]
 before={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in original_names}
 if Path(bpy.data.filepath).resolve()!=SOURCE.resolve():bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
 bpy.context.window.scene=bpy.data.scenes['03_Vivienda_completa'];bpy.context.view_layer.update()
@@ -28,7 +29,7 @@ def material(name,color,alpha=1,emission=0):
     if emission:s.inputs['Emission Color'].default_value=(*color,1);s.inputs['Emission Strength'].default_value=emission
     if alpha<1:m.surface_render_method='DITHERED';m.use_transparency_overlap=False
     return m
-ghost=material('CASA_TRANSPARENTE',(.45,.56,.59),.09)
+ghost=material('CASA_TRANSPARENTE',(.45,.56,.59),.22)
 orange=material('TUBERIA_NARANJA',(.92,.075,.002),1,.06)
 route_colors={
  'ALIMENTACION':material('CONDUCTO_Alimentacion',(.66,.45,.002),1,.08),
@@ -183,7 +184,9 @@ def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
 # One compact bank per floor, with shared geometric paths by SERVICE group.
 # Independent electrical circuits remain independent: no phase/neutral splices implied.
 # Fill, derating and the actual number/diameters of raceways require calculation.
-cajas_paso=[];TRONCAL=.45
+cajas_paso=[];TRONCAL=1.10
+cajas_explicativas=[]
+rect_box,ceiling_box=componentes(bpy,cube,material,cols)
 lanes={};outlets={};allgroups=sorted({service_for(d)for d in points if d['tipo'] not in ['TAB','MONT']})
 route_colors['RESERVA']=route_colors['EQUIPOS']
 # Separate horizontal systems vertically as well as laterally. No shared coloured boxes.
@@ -247,7 +250,22 @@ for d in points:
         route(d['id'],[(hx,hy,slab),(x,hy,slab),(x,y,slab),(x,y,z)],f,circ)
     # Keep each endpoint with its own service/floor when the viewer isolates a system.
     existing=set(cols[cid].objects)
-    if t.startswith('S') or t in ['T','TG','TW','R']:
+    if f==1 and group in ['TOMAS_P1','LUCES_P1'] and (t.startswith('S') or t in ['T','TG','TW']):
+        # Device faces follow the closest original wall, including internal partitions.
+        candidates=[]
+        for wall in walls:
+            if wall.get('z')!=0:continue
+            a,b=wall['a'],wall['b'];dx,dy=b[0]-a[0],b[1]-a[1]
+            q=max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)))
+            qx,qy=a[0]+q*dx,a[1]+q*dy;candidates.append(((x-qx)**2+(y-qy)**2,dx,dy,qx,qy))
+        _,dx,dy,qx,qy=min(candidates)
+        normal=(0,1 if y>=qy else -1)if abs(dx)>abs(dy)else(1 if x>=qx else -1,0)
+        cajas_explicativas.append(rect_box(d['id'],(x,y,z),normal,cid,t.startswith('S'),switchmats[f]))
+    elif f==1 and group=='LUCES_P1' and t in ['L','COL']:
+        box_z=5.86 if d['ambiente'] in ['Sala doble altura','Grada P1-P2'] or d['id'].startswith('LSA') else slab
+        cajas_explicativas.append(ceiling_box(d['id'],(x,y,box_z),(x,y,z),cid,t=='COL'))
+        cajas_paso.append((x,y,box_z))
+    elif t.startswith('S') or t in ['T','TG','TW','R']:
         # Determine wall face; for the few unsupported roof points the support is deliberately separate.
         side=d['lado'] or ('W' if x>13 else 'E' if x<.3 else 'S' if y>9.5 else 'N' if y<1.2 else '')
         size=(.035,.15,.19) if side in ['E','W'] else (.15,.035,.19)
@@ -302,7 +320,7 @@ for (f,group,axis,fixed),spans in segments.items():
         for k in range(3):
             if k==axis:a.append(lo);b.append(hi)
             else:a.append(fixed[idx]);b.append(fixed[idx]);idx+=1
-        cu=bpy.data.curves.new('Tubo '+group,'CURVE');cu.dimensions='3D';cu.resolution_u=1;cu.bevel_depth=.009 if group!='ALIMENTACION' else .025;cu.bevel_resolution=2;cu.resolution_u=1;cu.use_fill_caps=True
+        cu=bpy.data.curves.new('Tubo '+group,'CURVE');cu.dimensions='3D';cu.resolution_u=1;cu.bevel_depth=.014 if group!='ALIMENTACION' else .025;cu.bevel_resolution=2;cu.resolution_u=1;cu.use_fill_caps=True
         spl=cu.splines.new('POLY');spl.points.add(1);spl.points[0].co=(*a,1);spl.points[1].co=(*b,1)
         ob=bpy.data.objects.new(f'Tuberia {group} P{f} {tube_count:04}',cu);cols[col_for(f)].objects.link(ob);cu.materials.append(filtered_material(route_colors[group],group,f));tube_count+=1
 
@@ -327,11 +345,41 @@ text3d('Rotulo IG','IG-01',(14.405,1.48,1.32),.055,True)
 text3d('Llegada referencial','DESDE POSTE',(14.405,1.48,3.35),.085,True)
 # Meter intentionally excluded: exactly two main enclosures.
 
+# Height annotations belong to the explanatory layer, not the electrical conduit.
+dim=filtered_material(material('E06_Cota altura',(.08,.11,.12)),'COTAS',1)
+cube('Cota toma a solero',(13.62,1.95,.775),(.003,.003,.65),dim,'E_Tuberia_P1')
+for zz,body in [(.45,'0.45 m'),(1.10,'~1.10 m')]:
+    cube('Marca cota '+body,(13.62,1.95,zz),(.003,.08,.003),dim,'E_Tuberia_P1')
+    ob=text3d('Altura '+body,body,(13.61,2.14,zz+.015),.065)
+    ob.data.materials.clear();ob.data.materials.append(dim)
+
+# Indicative band at the user's approximate solero elevation. It is not a beam design.
+solero=material('E06_Franja solero',(.64,.43,.12),.22)
+for wall in walls:
+    if wall.get('z')!=0 or wall.get('h',0)<TRONCAL:continue
+    a,b=wall['a'],wall['b'];length=math.dist(a,b);dx,dy=(b[0]-a[0])/length,(b[1]-a[1])/length
+    cuts=[0,length]
+    openings=[(max(0,o[0]),min(length,o[0]+o[1]))for o in wall.get('openings',[])if o[2]<TRONCAL<o[2]+o[3]]
+    for lo,hi in openings:cuts.extend([lo,hi])
+    for lo,hi in zip(sorted(set(cuts)),sorted(set(cuts))[1:]):
+        if hi-lo<.01 or any(x<=(lo+hi)/2<=y for x,y in openings):continue
+        loc=(a[0]+dx*(lo+hi)/2,a[1]+dy*(lo+hi)/2,TRONCAL)
+        size=(hi-lo,.08,.06)if dx else(.08,hi-lo,.06)
+        cube('Referencia eje solero 1.10m '+wall['name'],loc,size,filtered_material(solero,'SOLERO',1),'E_Tuberia_P1')
+
+# Only the first-floor explanatory view is updated. E05 files for other levels stay intact.
+allowed={'TOMAS_P1','LUCES_P1','ALIMENTACION','SOLERO','COTAS'}
+detail=bpy.data.collections.new('E_Primer_nivel_E06');cols['E_Primer_nivel_E06']=detail
+for ob in cols['E_Tuberia_P1'].objects:
+    groups={ma.name.split('__')[1]for ma in ob.data.materials if ma and ma.name.startswith('FILTRO__')}if hasattr(ob.data,'materials')else set()
+    if not groups or groups<=allowed:detail.objects.link(ob)
+
 world=bpy.data.worlds.new('Electricidad fondo');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.8,.84,.85,1);world.node_tree.nodes['Background'].inputs[1].default_value=.7
 specs=[
- dict(id='electricidad-primera',scene='E01_Primera_planta',file='electricidad-primera.glb',title='Electricidad · Primera planta',description='Losa transparente, tuberías y puntos del primer nivel',collections=['E_Casa_P1','E_Losa_P1','E_Cubierta_DobleAltura','E_Tuberia_P1']),
+ dict(id='electricidad-primera',scene='E01_Primera_planta',file='electricidad-primera.glb',title='Primer nivel · Tomas, apagadores y luces',description='Solero a 1.10 m, bajadas y cajas visibles',collections=['E_Casa_P1','E_Losa_P1','E_Cubierta_DobleAltura','E_Primer_nivel_E06']),
  dict(id='electricidad-dos-plantas',scene='E02_Primera_y_segunda',file='electricidad-dos-plantas.glb',title='Electricidad · Primera y segunda',description='Ambos niveles, losas y montante desde el tablero',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2']),
  dict(id='electricidad-completo',scene='E03_Completo',file='electricidad-completo.glb',title='Electricidad · Plano completo',description='Casa y terraza transparentes, con llegada a azotea',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2','E_Tuberia_Azotea'])]
+specs=specs[:1]
 scenes=[]
 for spec in specs:
     s=bpy.data.scenes.new(spec['scene']);s.world=world;s.unit_settings.system='METRIC';s.unit_settings.length_unit='METERS'
@@ -341,9 +389,9 @@ for spec in specs:
     camera=bpy.data.cameras.new(spec['scene']);cam=bpy.data.objects.new('Camara '+spec['scene'],camera);s.collection.objects.link(cam)
     cam.location=(24,-22,23);cam.rotation_euler=(Vector((7,5,2.7))-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=21;s.camera=cam
     s.render.filepath=str(ROOT/(spec['id']+'.png'));scenes.append(s)
-notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E05. Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 0.45 m por muros originales, entrando a cada caja; bajo antepechos de 0.40 pasa a 0.32 m. Cajas de registro: maximo 3 curvas de 90 grados entre cajas y caja en cada derivacion. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
+notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E06. Solo primer nivel: tomacorrientes, apagadores e iluminacion. Solero intermedio aproximado a 1.10 m segun usuario; bajadas a tomas generales 0.45 m, cajas rectangulares y octogonales de plafonera. Franja grafica no dimensiona el elemento estructural; prever pasos solo con coordinacion estructural, sin definir cortes en armaduras. Referencia anterior E05: Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 1.10 m por muros originales, entrando a cada caja; bajo antepechos de 0.40 pasa a 0.32 m. Cajas de registro: maximo 3 curvas de 90 grados entre cajas y caja en cada derivacion. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
 bpy.context.preferences.filepaths.save_version=0
-bpy.context.window.scene=scenes[2];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-juan-isaias.blend'),compress=True)
+bpy.context.window.scene=scenes[0];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-primer-nivel.blend'),compress=True)
 
 def export(s,spec):
     bpy.context.window.scene=s;bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();batches={}
@@ -369,13 +417,13 @@ def export(s,spec):
     bpy.context.window.scene=s;bpy.data.scenes.remove(web)
     print('ELECTRICIDAD_EXPORT',spec['file'],(ROOT/spec['file']).stat().st_size,flush=True)
 for s,spec in zip(scenes,specs):export(s,spec)
-revision=hashlib.sha256(b''.join((ROOT/n).read_bytes()for n in ['puntos-electricos.json','crear_electricidad_3d.py','rutas_paredes.py','muros-base-electricidad.json'])).hexdigest()[:12]
+revision=hashlib.sha256(b''.join((ROOT/n).read_bytes()for n in ['puntos-electricos.json','crear_electricidad_3d.py','rutas_paredes.py','cajas_registro.py','componentes_electricos.py','muros-base-electricidad.json'])).hexdigest()[:12]
 manifest=json.loads((ROOT/'modelos.json').read_text(encoding='utf-8-sig')) if (ROOT/'modelos.json').exists() else None
-if manifest is not None:
- manifest['electricalModels']=[{**{k:v for k,v in spec.items()if k not in ['scene','collections']},'bytes':(ROOT/spec['file']).stat().st_size,'version':revision,'category':'electricidad','source':'electricidad-juan-isaias.blend'}for spec in specs]
- manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
- (ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-(ROOT/'rutas-electricas.json').write_text(json.dumps({'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'cajas_registro':{'criterio':f'Maximo {MAX_CURVAS} curvas de 90 grados (270) entre cajas; caja en cada derivacion; ninguna bajo el piso','verificacion':verif_curvas,'lista':registros},'tomas_P1':{'altura_troncal_m':TRONCAL,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
+first={**{k:v for k,v in specs[0].items()if k not in ['scene','collections']},'bytes':(ROOT/specs[0]['file']).stat().st_size,'version':revision,'category':'electricidad','source':'electricidad-primer-nivel.blend'}
+manifest['electricalModels']=[first]+[m for m in manifest['electricalModels']if m['id']!=first['id']]
+manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
+(ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'rutas-electricas.json').write_text(json.dumps({'alcance_E06':'Solo primer nivel; tubo dentro del solero a cota aproximada del usuario, sujeto a coordinacion estructural','cajas_aparatos_E06':cajas_explicativas,'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'cajas_registro':{'criterio':f'Maximo {MAX_CURVAS} curvas de 90 grados (270) entre cajas; caja en cada derivacion; ninguna bajo el piso','verificacion':verif_curvas,'lista':registros},'tomas_P1':{'altura_troncal_m':TRONCAL,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
 assert max(v for (f,g),v in lanes.items()if f==1)-min(v for (f,g),v in lanes.items()if f==1)<=.25
 assert before=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in original_names},'Se modifico un modelo original'
 print('VALIDADO_ORIGINALES_INTACTOS',len(points),'puntos',tube_count,'tramos',len(routes),'rutas',flush=True)
