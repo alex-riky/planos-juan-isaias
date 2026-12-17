@@ -1,3 +1,7 @@
+# Correccion E07
+
+Por solicitud del usuario, los tomacorrientes vuelven al trazado E05: troncal a **0.45 m**, conservando ubicaciones y alturas especiales. Se retira la franja de referencia del solero y las cotas de la bajada desde 1.10 m. Las cajas nuevas, la iluminacion y los apagadores se conservan. Esta correccion sustituye el criterio de troncal del historial E06 siguiente.
+
 # Electricidad · Revisión E06 · Primer nivel
 
 La revisión activa muestra únicamente tomacorrientes, apagadores e iluminación del primer nivel, siguiendo la referencia de video del usuario. Los modelos arquitectónicos originales, los GLB eléctricos de dos plantas y completo y el archivo eléctrico E05 permanecen intactos.

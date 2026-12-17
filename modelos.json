@@ -59,9 +59,9 @@
       "id": "electricidad-primera",
       "file": "electricidad-primera.glb",
       "title": "Primer nivel · Tomas, apagadores y luces",
-      "description": "Solero a 1.10 m, bajadas y cajas visibles",
-      "bytes": 6780684,
-      "version": "5ca92f16bdd9",
+      "description": "Tomas al trazado anterior de 0.45 m; cajas visibles",
+      "bytes": 6591996,
+      "version": "492f064a00ae",
       "category": "electricidad",
       "source": "electricidad-primer-nivel.blend"
     },
@@ -86,6 +86,6 @@
       "source": "electricidad-juan-isaias.blend"
     }
   ],
-  "electricalUpdatedAt": "2026-12-17T20:34:22.109000+00:00",
-  "electricalVersion": "5ca92f16bdd9"
+  "electricalUpdatedAt": "2026-12-17T21:59:28.371712+00:00",
+  "electricalVersion": "492f064a00ae"
 }

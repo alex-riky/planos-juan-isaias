@@ -1,4 +1,4 @@
-"""Láminas vectoriales de referencia del primer nivel, revisión E06."""
+"""Láminas vectoriales de referencia del primer nivel, revisión E07."""
 from pathlib import Path
 import json,math
 from reportlab.pdfgen import canvas
@@ -22,7 +22,7 @@ def header(number,title,subtitle):
     txt(45,H-40,'PLANOS JUAN ISAÍAS',13,bold=True)
     txt(45,H-75,title,24,bold=True)
     txt(45,H-97,subtitle,10,GRAY)
-    txt(W-45,H-43,'E06 / '+number,16,BLUE,True,'right')
+    txt(W-45,H-43,'E07 / '+number,16,BLUE,True,'right')
     c.setStrokeColor(HexColor('#d5dfd9'));c.line(45,53,W-45,53)
     txt(45,37,'17 diciembre 2026 · Primer nivel · Arquitectura original conservada',9,GRAY)
     txt(W-45,37,'REFERENCIA DE COORDINACIÓN',9,ORANGE,True,'right')
@@ -73,7 +73,7 @@ def sidebar(title,items):
         y=paragraph(x,y,body,W-x-48,10);y-=24
     return x,y
 
-header('01','Tomacorrientes · recorrido por el solero','Planta del primer nivel. Las cotas verticales se explican en la lámina 03.')
+header('01','Tomacorrientes · trazado anterior restaurado','Planta del primer nivel. Las cotas verticales se explican en la lámina 03.')
 xy,S=plan_base();routes('TOMAS_P1',xy)
 for d in points:
     if d['planta']!=1 or d['tipo']not in ['T','TG','TW']or d['circuito']=='C13':continue
@@ -82,11 +82,11 @@ for rg in data['cajas_registro']['lista']:
     if rg['planta']==1 and rg['grupo']=='TOMAS_P1':
         x,y=xy(*rg['xyz'][:2]);c.setFillColor(HexColor('#777f7c'));c.rect(x-2,y-2,4,4,stroke=0,fill=1)
 sidebar('Cómo leer el recorrido',[
- ('1 · Solero intermedio','La tubería principal se representa sobre el eje aproximado del solero a 1.10 m, según la altura indicada por el usuario. La franja no define la sección del elemento estructural.'),
- ('2 · Bajadas a las tomas','De la troncal salen ramales a las cajas de tomacorriente. Las tomas generales siguen a 0.45 m; se conservan las alturas especiales de TV, encimera y demás equipos.'),
+ ('1 · Trazado restaurado','La troncal vuelve al recorrido anterior por las paredes, a 0.45 m del piso terminado. Se conserva la posición de cada tomacorriente.'),
+ ('2 · Bajadas a las tomas','Las tomas generales quedan a 0.45 m. Los ramales suben localmente a las cajas altas de TV, encimera y demás equipos, conservando sus alturas especiales.'),
  ('3 · Puertas y ventanas','Los vanos conservan sus medidas originales. Se muestran desvíos de coordinación bajo antepechos o por piso, sin atravesar libremente las aberturas.'),
  ('Cajas de registro','Los cuadrados grises señalan registros de derivación y jalado. Las cajas de los aparatos también forman parte del recorrido accesible.'),
- ('Validación en obra','Coordinar pasos y tuberías en el solero con el responsable de estructura antes de ejecutar. No se definen perforaciones, cortes de acero, conductores ni protecciones.')])
+ ('Validación en obra','Coordinar pasos y tuberías con el responsable de estructura antes de ejecutar. No se definen perforaciones, cortes de acero, conductores ni protecciones.')])
 c.showPage()
 header('02','Iluminación y apagadores · cajas de techo','Cajas octogonales para plafoneras, derivaciones de techo y bajadas a los controles.')
 xy,S=plan_base();routes('LUCES_P1',xy)
@@ -110,17 +110,17 @@ sidebar('Techo, cajas y controles',[
  ('Sala a doble altura','La alimentación de techo de la sala y la grada se referencia a la cubierta alta existente; no se agrega una losa sobre el vacío.'),
  ('Alcance','Esta revisión muestra solo el primer nivel. No contiene un esquema de conexión de bornes ni valida los calibres o amperajes de los circuitos.')])
 c.showPage()
-header('03','Detalles de cajas y bajadas','Alturas medidas desde el piso terminado. Esquema explicativo; no es un detalle de armado del solero.')
+header('03','Detalles de cajas y bajadas','Alturas medidas desde el piso terminado. Esquema explicativo; tomacorrientes restaurados al recorrido anterior.')
 X=105;Y=140;K=160
 c.setFillColor(HexColor('#edf0ec'));c.rect(X,Y,100,3*K,fill=1,stroke=0)
 c.setStrokeColor(HexColor(INK));c.setLineWidth(1);c.line(65,Y,580,Y)
 txt(65,Y-20,'PISO TERMINADO · 0.00 m',10,GRAY,True)
 sol=Y+1.1*K;take=Y+.45*K;roof=Y+2.872*K
-c.setFillColor(HexColor('#eadfc7'));c.rect(75,sol-10,450,20,fill=1,stroke=0)
-c.setStrokeColor(HexColor(BLUE));c.setLineWidth(4);c.line(65,sol,525,sol);c.line(260,sol,260,take+14)
+
+c.setStrokeColor(HexColor(BLUE));c.setLineWidth(4);c.line(65,take,525,take)
 c.setFillColor(HexColor('#626d69'));c.rect(245,take-14,30,28,fill=1,stroke=0);c.setFillColor(white);c.rect(251,take-10,18,20,fill=1,stroke=0)
-txt(300,take,'Caja de toma · 0.45 m',12,BLUE,True)
-txt(300,sol+23,'Eje solero aprox. 1.10 m',12,BLUE,True)
+txt(300,take-30,'Caja de toma · 0.45 m',12,BLUE,True)
+txt(300,take+35,'Troncal restaurada a 0.45 m',12,BLUE,True)
 c.setStrokeColor(HexColor(ORANGE));c.line(65,roof,525,roof);c.line(175,roof,175,sol+14)
 c.setFillColor(HexColor('#68736f'));c.rect(160,sol-1,30,28,fill=1,stroke=0)
 c.setFillColor(HexColor(GREEN));c.rect(169,sol+3,12,18,fill=1,stroke=0)
@@ -132,9 +132,9 @@ for x,z,label in [(555,.45,'0.45 m'),(595,1.1,'aprox. 1.10 m')]:
     for zz in [Y,Y+z*K]:c.line(x-5,zz,x+5,zz)
     c.saveState();c.translate(x+12,Y+z*K/2);c.rotate(90);txt(0,0,label,10,GRAY,False,'center');c.restoreState()
 paragraph(65,95,'Las tomas altas conservan su altura particular. La ruta se adapta a los vanos; la integración de tubos en la estructura debe validarse antes de construir.',565,9,GRAY)
-for filename,title,y in [('bajada.png','Caja de tomacorriente y bajada',414),('plafonera.png','Caja octogonal y plafonera',100)]:
+for filename,title,y in [('plafonera.png','Caja octogonal y plafonera',260)]:
     img=p/'_review_E06'/filename
     txt(765,y+285,title,12,bold=True)
     if img.exists():c.drawImage(str(img),765,y,width=375,height=281,mask='auto')
 c.showPage();c.save()
-print('PDF_E06_LISTO',p/'electricidad-primer-nivel.pdf')
+print('PDF_E07_LISTO',p/'electricidad-primer-nivel.pdf')

@@ -184,7 +184,7 @@ def col_for(f):return 'E_Tuberia_P'+str(f) if f<3 else 'E_Tuberia_Azotea'
 # One compact bank per floor, with shared geometric paths by SERVICE group.
 # Independent electrical circuits remain independent: no phase/neutral splices implied.
 # Fill, derating and the actual number/diameters of raceways require calculation.
-cajas_paso=[];TRONCAL=1.10
+cajas_paso=[];TRONCAL=.45
 cajas_explicativas=[]
 rect_box,ceiling_box=componentes(bpy,cube,material,cols)
 lanes={};outlets={};allgroups=sorted({service_for(d)for d in points if d['tipo'] not in ['TAB','MONT']})
@@ -345,28 +345,6 @@ text3d('Rotulo IG','IG-01',(14.405,1.48,1.32),.055,True)
 text3d('Llegada referencial','DESDE POSTE',(14.405,1.48,3.35),.085,True)
 # Meter intentionally excluded: exactly two main enclosures.
 
-# Height annotations belong to the explanatory layer, not the electrical conduit.
-dim=filtered_material(material('E06_Cota altura',(.08,.11,.12)),'COTAS',1)
-cube('Cota toma a solero',(13.62,1.95,.775),(.003,.003,.65),dim,'E_Tuberia_P1')
-for zz,body in [(.45,'0.45 m'),(1.10,'~1.10 m')]:
-    cube('Marca cota '+body,(13.62,1.95,zz),(.003,.08,.003),dim,'E_Tuberia_P1')
-    ob=text3d('Altura '+body,body,(13.61,2.14,zz+.015),.065)
-    ob.data.materials.clear();ob.data.materials.append(dim)
-
-# Indicative band at the user's approximate solero elevation. It is not a beam design.
-solero=material('E06_Franja solero',(.64,.43,.12),.22)
-for wall in walls:
-    if wall.get('z')!=0 or wall.get('h',0)<TRONCAL:continue
-    a,b=wall['a'],wall['b'];length=math.dist(a,b);dx,dy=(b[0]-a[0])/length,(b[1]-a[1])/length
-    cuts=[0,length]
-    openings=[(max(0,o[0]),min(length,o[0]+o[1]))for o in wall.get('openings',[])if o[2]<TRONCAL<o[2]+o[3]]
-    for lo,hi in openings:cuts.extend([lo,hi])
-    for lo,hi in zip(sorted(set(cuts)),sorted(set(cuts))[1:]):
-        if hi-lo<.01 or any(x<=(lo+hi)/2<=y for x,y in openings):continue
-        loc=(a[0]+dx*(lo+hi)/2,a[1]+dy*(lo+hi)/2,TRONCAL)
-        size=(hi-lo,.08,.06)if dx else(.08,hi-lo,.06)
-        cube('Referencia eje solero 1.10m '+wall['name'],loc,size,filtered_material(solero,'SOLERO',1),'E_Tuberia_P1')
-
 # Only the first-floor explanatory view is updated. E05 files for other levels stay intact.
 allowed={'TOMAS_P1','LUCES_P1','ALIMENTACION','SOLERO','COTAS'}
 detail=bpy.data.collections.new('E_Primer_nivel_E06');cols['E_Primer_nivel_E06']=detail
@@ -376,7 +354,7 @@ for ob in cols['E_Tuberia_P1'].objects:
 
 world=bpy.data.worlds.new('Electricidad fondo');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.8,.84,.85,1);world.node_tree.nodes['Background'].inputs[1].default_value=.7
 specs=[
- dict(id='electricidad-primera',scene='E01_Primera_planta',file='electricidad-primera.glb',title='Primer nivel · Tomas, apagadores y luces',description='Solero a 1.10 m, bajadas y cajas visibles',collections=['E_Casa_P1','E_Losa_P1','E_Cubierta_DobleAltura','E_Primer_nivel_E06']),
+ dict(id='electricidad-primera',scene='E01_Primera_planta',file='electricidad-primera.glb',title='Primer nivel · Tomas, apagadores y luces',description='Tomas al trazado anterior de 0.45 m; cajas visibles',collections=['E_Casa_P1','E_Losa_P1','E_Cubierta_DobleAltura','E_Primer_nivel_E06']),
  dict(id='electricidad-dos-plantas',scene='E02_Primera_y_segunda',file='electricidad-dos-plantas.glb',title='Electricidad · Primera y segunda',description='Ambos niveles, losas y montante desde el tablero',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2']),
  dict(id='electricidad-completo',scene='E03_Completo',file='electricidad-completo.glb',title='Electricidad · Plano completo',description='Casa y terraza transparentes, con llegada a azotea',collections=['E_Casa_P1','E_Casa_P2','E_Casa_Cubierta','E_Tuberia_P1','E_Tuberia_P2','E_Tuberia_Azotea'])]
 specs=specs[:1]
@@ -389,7 +367,7 @@ for spec in specs:
     camera=bpy.data.cameras.new(spec['scene']);cam=bpy.data.objects.new('Camara '+spec['scene'],camera);s.collection.objects.link(cam)
     cam.location=(24,-22,23);cam.rotation_euler=(Vector((7,5,2.7))-cam.location).to_track_quat('-Z','Y').to_euler();camera.type='ORTHO';camera.ortho_scale=21;s.camera=cam
     s.render.filepath=str(ROOT/(spec['id']+'.png'));scenes.append(s)
-notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E06. Solo primer nivel: tomacorrientes, apagadores e iluminacion. Solero intermedio aproximado a 1.10 m segun usuario; bajadas a tomas generales 0.45 m, cajas rectangulares y octogonales de plafonera. Franja grafica no dimensiona el elemento estructural; prever pasos solo con coordinacion estructural, sin definir cortes en armaduras. Referencia anterior E05: Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 1.10 m por muros originales, entrando a cada caja; bajo antepechos de 0.40 pasa a 0.32 m. Cajas de registro: maximo 3 curvas de 90 grados entre cajas y caja en cada derivacion. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
+notes=bpy.data.texts.new('LEEME ELECTRICIDAD');notes.write('Revision E06. Solo primer nivel: tomacorrientes, apagadores e iluminacion. Troncal restaurada a 0.45 m segun correccion del usuario, cajas rectangulares y octogonales de plafonera. Franja grafica no dimensiona el elemento estructural; prever pasos solo con coordinacion estructural, sin definir cortes en armaduras. Referencia anterior E05: Tomas de uso general a 0.45 m del piso (exteriores 0.50; cocina sobre encimera 1.15). Troncal de tomas P1 a 0.45 m por muros originales, entrando a cada caja; bajo antepechos de 0.40 pasa a 0.32 m. Cajas de registro: maximo 3 curvas de 90 grados entre cajas y caja en cada derivacion. Cruces inevitables de puertas por piso a -0.10 m representativo, pendiente de coordinacion en obra. Iluminacion por losa. Alimentacion poste referencial a entrada superior de IG-01, salida inferior a tablero por separado. Contador de distribuidora omitido. Solo caja IG-01 posterior al contador y tablero TG-01 en lateral derecho junto esquina y TV. Web con filtros por servicio y planta y recorrido interior. Grupos T1/T2 tomas por planta; L1/L2 luces por planta; D1 y D2 duchas independientes; LV lavadora independiente. Son grupos funcionales, no cantidad definitiva de interruptores. Refrigerador y microondas dentro del filtro de tomas; no se asume tension ni consumo de lavadora sin placa. Rutas separadas por altura; diametros visuales sujetos a coordinacion estructural y calculo. Protecciones, suministro y calibres pendientes. Originales conservados. Colores solo de visualizacion, no de conductores.\n')
 bpy.context.preferences.filepaths.save_version=0
 bpy.context.window.scene=scenes[0];bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'electricidad-primer-nivel.blend'),compress=True)
 
@@ -423,7 +401,7 @@ first={**{k:v for k,v in specs[0].items()if k not in ['scene','collections']},'b
 manifest['electricalModels']=[first]+[m for m in manifest['electricalModels']if m['id']!=first['id']]
 manifest['electricalUpdatedAt']=datetime.now(timezone.utc).isoformat();manifest['electricalVersion']=revision
 (ROOT/'modelos.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-(ROOT/'rutas-electricas.json').write_text(json.dumps({'alcance_E06':'Solo primer nivel; tubo dentro del solero a cota aproximada del usuario, sujeto a coordinacion estructural','cajas_aparatos_E06':cajas_explicativas,'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'cajas_registro':{'criterio':f'Maximo {MAX_CURVAS} curvas de 90 grados (270) entre cajas; caja en cada derivacion; ninguna bajo el piso','verificacion':verif_curvas,'lista':registros},'tomas_P1':{'altura_troncal_m':TRONCAL,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'rutas-electricas.json').write_text(json.dumps({'alcance_E06':'Solo primer nivel; tomas restauradas al trazado E05 a 0.45 m','cajas_aparatos_E06':cajas_explicativas,'estado':'RUTAS PROPUESTAS PARA COORDINACION - NO EJECUTIVO','tablero_m':[PX,PY,PZ],'caja_posterior_contador_m':[14.26,1.48,1.51],'contador_representado':False,'franja_pasillo_m':{'P1':sorted(set(v for (f,g),v in lanes.items()if f==1)),'P2':sorted(set(v for (f,g),v in lanes.items()if f==2))},'cajas_registro':{'criterio':f'Maximo {MAX_CURVAS} curvas de 90 grados (270) entre cajas; caja en cada derivacion; ninguna bajo el piso','verificacion':verif_curvas,'lista':registros},'tomas_P1':{'altura_troncal_m':TRONCAL,'cruce_puerta_z_m':-.10,'puntos':len(wall_points),'recorrido_unico_modelado_m':unique_length(routes,'TOMAS_P1'),'altura_tomas_generales_m':.45,'criterio':'Muros originales; puerta por piso, alturas especiales mediante subida local; metraje grafico, no presupuesto'},'losa_z_m':[2.91,5.91],'grosor_tubo':'Solo visual; diametro, ocupacion y agrupamiento pendientes de calculo; los circuitos no se conectan entre si','rutas':routes},ensure_ascii=False,indent=2),encoding='utf-8')
 assert max(v for (f,g),v in lanes.items()if f==1)-min(v for (f,g),v in lanes.items()if f==1)<=.25
 assert before=={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()for n in original_names},'Se modifico un modelo original'
 print('VALIDADO_ORIGINALES_INTACTOS',len(points),'puntos',tube_count,'tramos',len(routes),'rutas',flush=True)

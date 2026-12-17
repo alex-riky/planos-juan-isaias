@@ -200,7 +200,7 @@ async function initialize() {
   }
 }
 // Electrical geometry is batched by service AND floor, including devices and junction boxes.
-const selectedSystems = new Set(['TOMAS_P1__P1','LUCES_P1__P1','SOLERO__P1']);
+const selectedSystems = new Set(['TOMAS_P1__P1','LUCES_P1__P1']);
 function applyElectricalFilters() {
   if (currentModel?.category !== 'electricidad' || !viewer.model) return;
   const available=new Set(); let visible=0;
